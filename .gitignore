@@ -17,6 +17,12 @@ results/*
 checkpoints/
 *.pt
 *.pth
+*.ckpt
+*.onnx
+*.joblib
+
+# Downloaded reference material (the group report in docs/ remains trackable)
+Adversarial_SQLi_Detection_Using_Character-Level_CNN_and_Reinforcement_Learning.pdf
 
 # Local and temporary files
 tmp/
