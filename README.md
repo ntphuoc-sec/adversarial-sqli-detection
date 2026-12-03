@@ -28,3 +28,26 @@ results/       # Ignored local experiment output
 1. Create `data/processed/train.csv`, `val.csv`, and `test.csv` with columns `payload,label`.
 2. Train a baseline classifier and record Accuracy, Precision, Recall, and F1.
 3. Implement and evaluate the Character-Level CNN.
+
+## Day 1: reproduce the dataset and baseline
+
+1. Create a local environment and install the Day 1 dependencies:
+
+   ```powershell
+   py -m venv .venv
+   .\.venv\Scripts\python -m pip install pandas scikit-learn matplotlib joblib
+   ```
+2. Download the source described in [data/DATASET.md](data/DATASET.md) into `data/raw/`.
+3. Prepare the binary SQLi dataset:
+
+   ```powershell
+   .\.venv\Scripts\python -m src.data.prepare_dataset
+   ```
+
+4. Train and evaluate the baseline:
+
+   ```powershell
+   .\.venv\Scripts\python -m src.models.train_baseline
+   ```
+
+The scripts write local experiment outputs to `results/`. They are deliberately excluded from Git.
