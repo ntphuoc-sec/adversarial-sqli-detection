@@ -51,3 +51,18 @@ results/       # Ignored local experiment output
    ```
 
 The scripts write local experiment outputs to `results/`. They are deliberately excluded from Git.
+
+## Day 2: Character-Level CNN
+
+Install the dependencies in `requirements.txt` in a working Python environment, then run:
+
+```powershell
+.\.venv\Scripts\python -m src.models.train_cnn --epochs 5 --batch-size 64
+```
+
+The vocabulary is built only from the training split. Unknown characters map to UNK;
+payloads are truncated or padded to 200 characters. The multi-kernel CNN selects
+`results/cnn/best.pt` using validation SQLi F1 and records epoch metrics in
+`results/cnn/history.json`. The checkpoint includes the vocabulary and model
+configuration. The test split is reserved for the subsequent evaluation stage.
+Adjust `--epochs`, `--batch-size`, `--max-length`, or `--learning-rate` as needed.
