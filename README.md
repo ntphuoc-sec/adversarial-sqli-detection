@@ -1,68 +1,41 @@
 # Adversarial SQLi Detection
 
-Course project: detect SQL Injection payloads with a Character-Level CNN and a reinforcement-learning de-obfuscation module.
+Đồ án nghiên cứu phát hiện SQL Injection bằng Character-Level CNN và đánh giá khả năng nhận diện payload bị che giấu. Các thử nghiệm sử dụng dữ liệu công khai trong môi trường offline.
 
-## Team workflow
+## Phương pháp
 
-- Work on a feature branch: `feature/data`, `feature/cnn`, `feature/rl`, or `feature/demo`.
-- Do not commit raw datasets, trained checkpoints, or generated results.
-- Record experiment settings and metrics in `results/` or the project report.
+- Baseline: character TF-IDF và Logistic Regression.
+- CNN: embedding ký tự, Conv1D đa kích thước và phân loại nhị phân.
+- Các thành phần obfuscation, reinforcement learning và demo đang được phát triển.
 
-## Repository layout
+Dữ liệu gồm `payload,label`, với `0` là benign và `1` là SQLi. Vocabulary chỉ xây dựng từ tập train; chuỗi được cắt hoặc padding tới 200 ký tự mặc định. Checkpoint được chọn theo F1 trên validation.
 
-```text
-data/          # Local datasets: raw, processed, adversarial
-src/data/      # Loading and preprocessing
-src/models/    # Character-Level CNN
-src/attacks/   # Safe offline obfuscation transformations
-src/rl/        # Reinforcement Learning de-obfuscation agent
-src/evaluation/# Metrics and charts
-app/           # Streamlit/FastAPI demonstration app
-docs/          # Report, slides and diagrams
-tests/         # Automated tests
-results/       # Ignored local experiment output
-```
-
-## Initial milestone
-
-1. Create `data/processed/train.csv`, `val.csv`, and `test.csv` with columns `payload,label`.
-2. Train a baseline classifier and record Accuracy, Precision, Recall, and F1.
-3. Implement and evaluate the Character-Level CNN.
-
-## Day 1: reproduce the dataset and baseline
-
-1. Create a local environment and install the Day 1 dependencies:
-
-   ```powershell
-   py -m venv .venv
-   .\.venv\Scripts\python -m pip install pandas scikit-learn matplotlib joblib
-   ```
-2. Download the source described in [data/DATASET.md](data/DATASET.md) into `data/raw/`.
-3. Prepare the binary SQLi dataset:
-
-   ```powershell
-   .\.venv\Scripts\python -m src.data.prepare_dataset
-   ```
-
-4. Train and evaluate the baseline:
-
-   ```powershell
-   .\.venv\Scripts\python -m src.models.train_baseline
-   ```
-
-The scripts write local experiment outputs to `results/`. They are deliberately excluded from Git.
-
-## Day 2: Character-Level CNN
-
-Install the dependencies in `requirements.txt` in a working Python environment, then run:
+## Cài đặt và sử dụng
 
 ```powershell
-.\.venv\Scripts\python -m src.models.train_cnn --epochs 5 --batch-size 64
+py -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-The vocabulary is built only from the training split. Unknown characters map to UNK;
-payloads are truncated or padded to 200 characters. The multi-kernel CNN selects
-`results/cnn/best.pt` using validation SQLi F1 and records epoch metrics in
-`results/cnn/history.json`. The checkpoint includes the vocabulary and model
-configuration. The test split is reserved for the subsequent evaluation stage.
-Adjust `--epochs`, `--batch-size`, `--max-length`, or `--learning-rate` as needed.
+Tải dữ liệu theo [data/DATASET.md](data/DATASET.md), sau đó chạy:
+
+```powershell
+.\.venv\Scripts\python -m src.data.prepare_dataset
+.\.venv\Scripts\python -m src.models.train_baseline
+.\.venv\Scripts\python -m src.models.train_cnn --epochs 5 --batch-size 64
+.\.venv\Scripts\python -m src.evaluation.evaluate_cnn
+```
+
+Sử dụng mô hình đã huấn luyện:
+
+```python
+from src.models.predict_cnn import CNNPredictor
+predictor = CNNPredictor('results/cnn/best.pt')
+print(predictor.predict("' OR 1=1 --"))
+```
+
+Kết quả gồm `label` và `sqli_confidence`, là điểm softmax của lớp SQLi, chưa được hiệu chỉnh xác suất.
+
+## Cấu trúc
+
+`src/data/` xử lý dữ liệu; `src/models/` chứa mô hình; `src/evaluation/` đánh giá; `src/attacks/`, `src/rl/` và `app/` dành cho các thành phần đang phát triển. Dataset, checkpoint và kết quả sinh cục bộ không được đưa vào Git. Xem [kết quả baseline](docs/DAY1_RESULTS.md) để biết điều kiện và giới hạn thí nghiệm.
