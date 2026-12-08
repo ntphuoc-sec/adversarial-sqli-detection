@@ -19,6 +19,7 @@ _SQLITE_TOKEN = re.compile(
     r"|(?P<space>[ \t\r\n\f]+)"
     r"|(?P<other>[\s\S])"
 )
+NORMALIZATION_ACTIONS = ("url_decode", "remove_comments", "normalize_case", "normalize_whitespace")
 
 
 @dataclass(frozen=True)
@@ -44,40 +45,7 @@ def _decode_url(payload: str) -> Optional[str]:
         return None
 
 
-def normalize_for_detection(
-    payload: str, label: int, *, url_encoded: bool = False, sqlite_text: bool = False,
-) -> NormalizedSample:
-    """Use explicit URL/SQLite context supplied by the caller; keep source data intact."""
-    names = ("url_decode", "remove_comments", "normalize_case", "normalize_whitespace")
-    steps = []
-    current = payload
-
-    def apply(action: str, candidate: Optional[str]) -> None:
-        nonlocal current
-        if candidate is None:
-            steps.append(NormalizationStep(action, "skipped"))
-            return
-        steps.append(NormalizationStep(action, "changed" if candidate != current else "unchanged"))
-        current = candidate
-
-    decoded = _decode_url(payload) if url_encoded else None
-    apply(names[0], decoded)
-    if not sqlite_text or (url_encoded and decoded is None):
-        steps.extend(NormalizationStep(name, "skipped") for name in names[1:])
-        return NormalizedSample(payload, label, current, tuple(steps))
-
-    tokens = [(match.lastgroup, match.group()) for match in _SQLITE_TOKEN.finditer(current)]
-    if any(kind == "unclosed" for kind, _ in tokens):
-        steps.extend(NormalizationStep(name, "skipped") for name in names[1:])
-        return NormalizedSample(payload, label, current, tuple(steps))
-
-    tokens = [("space", " ") if kind == "comment" else (kind, text) for kind, text in tokens]
-    apply(names[1], "".join(text for _, text in tokens))
-    tokens = [
-        (kind, text.lower() if kind == "word" and text.lower() in _KEYWORDS else text)
-        for kind, text in tokens
-    ]
-    apply(names[2], "".join(text for _, text in tokens))
+def _collapse_spaces(tokens: list[tuple[str, str]]) -> str:
     parts = []
     pending_space = False
     for kind, text in tokens:
@@ -88,5 +56,47 @@ def normalize_for_detection(
                 parts.append(" ")
             parts.append(text)
             pending_space = False
-    apply(names[3], "".join(parts))
+    return "".join(parts)
+
+
+def normalize_action(
+    payload: str, action: str, *, url_encoded: bool = False, sqlite_text: bool = False,
+) -> tuple[str, NormalizationStep]:
+    """Apply one normalization to text with explicitly known context."""
+    if action not in NORMALIZATION_ACTIONS:
+        raise ValueError(f"Unknown normalization action: {action}")
+
+    candidate = None
+    if action == "url_decode":
+        if url_encoded:
+            candidate = _decode_url(payload)
+    elif sqlite_text:
+        tokens = [(match.lastgroup, match.group()) for match in _SQLITE_TOKEN.finditer(payload)]
+        if all(kind != "unclosed" for kind, _ in tokens):
+            if action == "remove_comments":
+                candidate = "".join(" " if kind == "comment" else text for kind, text in tokens)
+            elif action == "normalize_case":
+                candidate = "".join(
+                    text.lower() if kind == "word" and text.lower() in _KEYWORDS else text
+                    for kind, text in tokens
+                )
+            else:
+                candidate = _collapse_spaces(tokens)
+
+    if candidate is None:
+        return payload, NormalizationStep(action, "skipped")
+    status = "changed" if candidate != payload else "unchanged"
+    return candidate, NormalizationStep(action, status)
+
+
+def normalize_for_detection(
+    payload: str, label: int, *, url_encoded: bool = False, sqlite_text: bool = False,
+) -> NormalizedSample:
+    """Use explicit URL/SQLite context supplied by the caller; keep source data intact."""
+    current, decode_step = normalize_action(payload, "url_decode", url_encoded=url_encoded)
+    steps = [decode_step]
+    can_normalize_sqlite = sqlite_text and (not url_encoded or decode_step.status != "skipped")
+    for action in NORMALIZATION_ACTIONS[1:]:
+        current, step = normalize_action(current, action, sqlite_text=can_normalize_sqlite)
+        steps.append(step)
     return NormalizedSample(payload, label, current, tuple(steps))

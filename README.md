@@ -6,7 +6,7 @@
 
 - Baseline: character TF-IDF và Logistic Regression.
 - CNN: embedding ký tự, Conv1D đa kích thước và phân loại nhị phân.
-- Các thành phần obfuscation, reinforcement learning và demo đang được phát triển.
+- Chuẩn hóa phòng thủ: môi trường từng bước dùng lại bộ chuẩn hóa có ngữ cảnh và ghi nhận thay đổi confidence của CNN.
 
 Dữ liệu gồm `payload,label`, với `0` là benign và `1` là SQLi. Vocabulary chỉ xây dựng từ tập train; chuỗi được cắt hoặc padding tới 200 ký tự mặc định. Checkpoint được chọn theo F1 trên validation.
 
@@ -67,6 +67,18 @@ Kiểm tra dữ liệu ghi số mẫu theo nhãn và số giá trị trùng gi�
 
 Trong demo, chọn **Kiểm tra hai mẫu có nhãn từ tập test** để xem nhãn thực, nhãn dự đoán và confidence CNN. Chuẩn bị `data/processed/test.csv` để dùng chức năng này. Xem [bàn giao Ngày 3](docs/DAY3_RESULTS.md).
 
+## Môi trường RL và demo Ngày 4
+
+```powershell
+.\.venv\Scripts\python -m src.evaluation.evaluate_confidence
+.\.venv\Scripts\python -m unittest discover -s tests -v
+.\.venv\Scripts\python -m streamlit run app/cnn_demo.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+```
+
+Trong **Nhật ký chuẩn hóa phòng thủ**, chọn **Chạy mẫu đối chứng** để xem văn bản trước/sau, các thao tác và reward của một lượt chuẩn hóa cố định. Lệnh đánh giá ghi phân bố confidence, chỉ số mẫu demo, ca bỏ sót và nhật ký đối chứng vào `results/day4_confidence.json`.
+
+`NormalizationEnvironment` nhận `CNNPredictor.predict`, đầu vào và ngữ cảnh URL/SQLite nếu nguồn dữ liệu xác nhận. Lượt thông thường mở khi confidence ban đầu thuộc `[0.4, 0.6]`. Đọc `observation` và `stop_reason` trước khi gọi `step(action)`. Mỗi bước trả về một `Transition` gồm trạng thái, văn bản trước/sau, reward và lý do dừng. Xem [đặc tả và bàn giao Ngày 4](docs/DAY4_RESULTS.md).
+
 ## Cấu trúc
 
-`src/data/` xử lý dữ liệu. `src/models/` chứa mô hình. `src/evaluation/` đánh giá mô hình. `app/` chứa demo. `src/attacks/` và `src/rl/` dành cho các thành phần đang phát triển. Dataset, checkpoint và kết quả sinh cục bộ được lưu ngoài Git.
+`src/data/` xử lý dữ liệu. `src/models/` chứa mô hình. `src/evaluation/` đánh giá mô hình. `src/rl/` chứa môi trường chuẩn hóa phòng thủ. `app/` chứa demo. Dataset, checkpoint và kết quả sinh cục bộ được lưu ngoài Git.

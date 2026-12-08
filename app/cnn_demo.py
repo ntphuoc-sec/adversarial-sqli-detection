@@ -6,7 +6,9 @@ import pickle
 import streamlit as st
 
 from src.data.char_dataset import load_split
+from src.evaluation.check_normalization import replay_normalization_control
 from src.models.predict_cnn import CNNPredictor
+from src.rl.environment import UNCERTAINTY_BAND, is_uncertain
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -38,7 +40,12 @@ if submitted and not payload.strip():
     st.warning("Hãy nhập một giá trị trước khi phân loại.")
 
 show_examples = st.button("Kiểm tra hai mẫu có nhãn từ tập test")
-if (submitted and payload.strip()) or show_examples:
+with st.expander("Nhật ký chuẩn hóa phòng thủ"):
+    st.caption("Chạy chuỗi thao tác cố định trên mẫu benign có ngữ cảnh SQLite.")
+    show_replay = st.button("Chạy mẫu đối chứng")
+    replay_output = st.container()
+
+if (submitted and payload.strip()) or show_examples or show_replay:
     version = (checkpoint_info.st_mtime_ns, checkpoint_info.st_size)
     try:
         model = load_predictor(CHECKPOINT, version)
@@ -46,7 +53,28 @@ if (submitted and payload.strip()) or show_examples:
         st.error("Không đọc được checkpoint CNN. Hãy tạo lại mô hình bằng script huấn luyện.")
         st.stop()
 
-    if show_examples:
+    if show_replay:
+        transitions = replay_normalization_control(model.predict)
+        with replay_output:
+            original, normalized = st.columns(2)
+            with original:
+                st.markdown("**Trước chuẩn hóa**")
+                st.code(transitions[0].payload_before, language="text")
+            with normalized:
+                st.markdown("**Sau chuẩn hóa**")
+                st.code(transitions[-1].payload_after, language="text")
+            st.table([
+                {
+                    "Thao tác": step.action,
+                    "Trạng thái": step.status,
+                    "Confidence trước": f"{step.before.sqli_confidence:.4%}",
+                    "Confidence sau": f"{step.after.sqli_confidence:.4%}",
+                    "Reward": f"{step.reward:+.6f}",
+                }
+                for step in transitions
+            ])
+            st.caption(f"Kết thúc lượt: `{transitions[-1].stop_reason}`.")
+    elif show_examples:
         try:
             examples = load_split(TEST_SPLIT).drop_duplicates(subset="label")
         except (OSError, ValueError):
@@ -69,4 +97,7 @@ if (submitted and payload.strip()) or show_examples:
         label_column, score_column = st.columns(2)
         label_column.metric("Nhãn dự đoán", LABEL_NAMES[result["label"]])
         score_column.metric("Confidence SQLi", f'{result["sqli_confidence"]:.2%}')
+        lower, upper = UNCERTAINTY_BAND
+        location = "thuộc" if is_uncertain(result["sqli_confidence"]) else "nằm ngoài"
+        st.caption(f"Confidence {location} vùng bất định [{lower:.0%}, {upper:.0%}].")
     st.caption("Confidence là điểm softmax của lớp SQLi.")

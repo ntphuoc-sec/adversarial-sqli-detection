@@ -8,19 +8,30 @@ from pathlib import Path
 
 from src.data.normalize_input import normalize_for_detection
 from src.models.predict_cnn import CNNPredictor
+from src.rl.environment import NormalizationEnvironment
 
 
 # These fixtures have known provenance and normalization context.
+SQLITE_DEMO_CONTROL = "SELECT 'Fresh  bread' /* menu note */ FROM Catalog"
 CONTROLS = {
     "url_encoded": ("winter%20coat", "Caf%C3%A9", "C%2B%2B", "sale%2520today", "color%ZZ"),
     "sqlite_text": (
         " SELECT  Name FROM Catalog ",
-        "SELECT 'Fresh  bread' /* menu note */ FROM Catalog",
+        SQLITE_DEMO_CONTROL,
         "SELECT [Product Name] FROM Catalog",
         "SELECT 'Text that ends early",
     ),
     "plain_text": ("laptop", "C++ guide", "size  M"),
 }
+
+
+def replay_normalization_control(predict):
+    """Replay a fixed sequence on one known benign control."""
+    environment = NormalizationEnvironment(
+        predict, SQLITE_DEMO_CONTROL, sqlite_text=True, replay_control=True,
+    )
+    actions = ("remove_comments", "normalize_case", "normalize_whitespace", "skip")
+    return [environment.step(action) for action in actions]
 
 
 def evaluate_controls(predictor: CNNPredictor) -> dict:
