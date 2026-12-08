@@ -58,6 +58,15 @@ Sau khi chuẩn bị dữ liệu và huấn luyện CNN, chạy kiểm tra dữ 
 
 Kiểm tra dữ liệu ghi số mẫu theo nhãn và số giá trị trùng giữa các tập vào `results/day2_data_audit.json`. Demo đọc `results/cnn/best.pt`, nhận giá trị tham số HTTP và hiển thị nhãn dự đoán cùng confidence SQLi. Xem [bàn giao Ngày 2](docs/DAY2_RESULTS.md).
 
+## Đánh giá CNN Ngày 3
+
+```powershell
+.\.venv\Scripts\python -m src.evaluation.evaluate_cnn --figure results/cnn/test_confusion_matrix.png
+.\.venv\Scripts\python -m src.evaluation.check_normalization
+```
+
+Trong demo, chọn **Kiểm tra hai mẫu có nhãn từ tập test** để xem nhãn thực, nhãn dự đoán và confidence CNN. Chuẩn bị `data/processed/test.csv` để dùng chức năng này. Xem [bàn giao Ngày 3](docs/DAY3_RESULTS.md).
+
 ## Cấu trúc
 
 `src/data/` xử lý dữ liệu. `src/models/` chứa mô hình. `src/evaluation/` đánh giá mô hình. `app/` chứa demo. `src/attacks/` và `src/rl/` dành cho các thành phần đang phát triển. Dataset, checkpoint và kết quả sinh cục bộ được lưu ngoài Git.
