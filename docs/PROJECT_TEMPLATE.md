@@ -2,16 +2,13 @@
 
 > **Mục tiêu:** xây dựng và demo hệ thống phát hiện SQL Injection (SQLi) dùng Character-Level CNN kết hợp Reinforcement Learning (RL - Học tăng cường) để xử lý payload bị che giấu (obfuscated).
 
-## 1. Thông tin nhóm
+## 1. Thông tin đồ án
 
 | Mục | Nội dung |
 |---|---|
 | Học phần | [Điền tên học phần] |
 | Giảng viên | [Điền tên giảng viên] |
-| Thành viên 1 - Data | [Họ tên - MSSV] |
-| Thành viên 2 - CNN | [Họ tên - MSSV] |
-| Thành viên 3 - RL | [Họ tên - MSSV] |
-| Thành viên 4 - Demo/Report | [Họ tên - MSSV] |
+| Người thực hiện | Phước · [MSSV] |
 | Thời hạn | [Ngày nộp/báo cáo] |
 
 ## 2. Đầu ra bắt buộc
@@ -31,8 +28,8 @@
 - Chỉ dùng dữ liệu công khai và môi trường offline; không thử payload trên hệ thống bên ngoài.
 - Chuẩn dữ liệu thống nhất: `payload,label`, với `0 = benign`, `1 = SQLi`.
 - Không đưa dataset thô, model checkpoint, kết quả dung lượng lớn lên Git.
-- Mỗi người làm trên một branch riêng và tạo Pull Request trước khi gộp vào `main`.
-- Họp 15 phút cuối ngày: kết quả, metric, blocker và việc hôm sau.
+- Thực hiện đồ án trên nhánh `main`.
+- Cuối ngày rà soát kết quả, metric, vướng mắc và việc hôm sau.
 
 ## 4. Checklist theo trình tự thực hiện
 
@@ -40,13 +37,13 @@
 
 **Mục tiêu:** có repository, dữ liệu chuẩn và baseline đầu tiên.
 
-- [ ] Điền thông tin nhóm ở phần 1.
-- [ ] Mỗi thành viên clone repository và tạo branch: `feature/data`, `feature/cnn`, `feature/rl`, `feature/demo`.
-- [ ] Người Data thu thập dữ liệu benign và SQLi công khai.
-- [ ] Làm sạch trùng lặp/encoding; xuất `train.csv`, `val.csv`, `test.csv`.
-- [ ] Người Data tạo baseline TF-IDF character n-gram + Logistic Regression.
-- [ ] Ghi metric baseline vào bảng kết quả.
-- [ ] Cả nhóm xác nhận format dữ liệu không thay đổi sau ngày 1.
+- [ ] Điền thông tin đồ án ở phần 1.
+- [x] Thiết lập repository cục bộ để làm việc trên nhánh `main`.
+- [x] Thu thập dữ liệu benign và SQLi công khai.
+- [x] Làm sạch dữ liệu và xuất `train.csv`, `val.csv`, `test.csv`.
+- [x] Tạo baseline TF-IDF character n-gram + Logistic Regression.
+- [x] Ghi metric baseline vào [bảng kết quả Ngày 1](DAY1_RESULTS.md).
+- [x] Ghi lại định dạng dữ liệu `payload,label` và quy ước nhãn.
 
 **Điều kiện hoàn thành:** chạy được baseline và có ít nhất Accuracy, Recall, F1.
 
@@ -107,18 +104,18 @@
 
 - [ ] Hoàn thành slide theo thứ tự: vấn đề → mục tiêu → phương pháp → dataset → kết quả → demo → giới hạn → kết luận.
 - [ ] Hoàn thành báo cáo 8-12 trang.
-- [ ] Mỗi thành viên chuẩn bị phần trình bày và câu hỏi liên quan đến phần mình làm.
+- [ ] Chuẩn bị phần trình bày và câu hỏi cho từng phần của đồ án.
 - [ ] Chạy thử demo trên máy dùng để báo cáo.
 - [ ] Chuẩn bị video demo, source code và PDF trên USB/cloud.
 
-## 5. Phân công cố định
+## 5. Các phần công việc
 
-| Vai trò | Phụ trách | Công việc | Bàn giao |
-|---|---|---|---|
-| Data & baseline | Thành viên 1 | Dataset, cleaning, split, baseline, thống kê | CSV chuẩn + bảng baseline |
-| CNN | Thành viên 2 | CLCNN, training, confidence, evaluation | Model + script train/evaluate |
-| RL & adversarial | Thành viên 3 | Obfuscation offline, environment, DQN/RL, reward | Tập adversarial + RL module |
-| Demo & report | Thành viên 4 | UI/API, tích hợp, biểu đồ, report, slide | Demo hoàn chỉnh + tài liệu |
+| Vai trò | Công việc | Bàn giao |
+|---|---|---|
+| Data & baseline | Dataset, cleaning, split, baseline, thống kê | CSV chuẩn + bảng baseline |
+| CNN | CLCNN, training, confidence, evaluation | Model + script train/evaluate |
+| RL & adversarial | Obfuscation offline, environment, DQN/RL, reward | Tập adversarial + RL module |
+| Demo & report | UI/API, tích hợp, biểu đồ, report, slide | Demo hoàn chỉnh + tài liệu |
 
 ## 6. Bảng kết quả phải có
 
@@ -145,5 +142,5 @@
 - [ ] Tất cả biểu đồ có tiêu đề, đơn vị và nhãn rõ ràng.
 - [ ] Bảng kết quả có mô tả dataset/test condition.
 - [ ] Slide không khẳng định kết quả chưa đo được.
-- [ ] Mỗi thành viên hiểu pipeline từ input đến output.
+- [ ] Giải thích được pipeline từ input đến output.
 - [ ] Có backup source, báo cáo, slide và video demo.

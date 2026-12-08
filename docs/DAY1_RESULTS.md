@@ -1,26 +1,37 @@
-# Day 1 results - dataset and baseline
+# Kết quả và bàn giao Ngày 1
+
+Phước thực hiện cả bốn phần công việc trên nhánh `main`.
+
+| Vai trò | Bàn giao |
+|---|---|
+| TV1 · Data & Evaluation | Nguồn dữ liệu, thống kê hai nhãn và kiểm tra trùng lặp giữa các tập. [Nguồn và phương pháp](../data/DATASET.md) |
+| TV2 · Lead ML & Repository | Pipeline chuẩn bị dữ liệu, huấn luyện baseline và thiết lập nhánh `main`. |
+| TV3 · Adversarial & RL | Danh mục thao tác chuẩn hóa phòng thủ offline, gồm đầu vào, đầu ra và điều kiện bỏ qua. [Danh mục thao tác](DAY1_ACTIONS.md) |
+| TV4 · Integration & Report | Dashboard baseline offline và khung tài liệu. [Demo](../README.md#demo-baseline-ngày-1) · [Báo cáo](report/OUTLINE.md) · [Slide](slides/OUTLINE.md) |
 
 ## Dataset
 
-The Day 1 binary dataset was prepared from `HttpParamsDataset` as described in [DATASET.md](../data/DATASET.md). Only benign (`norm`) and SQL injection (`sqli`) values were retained.
+Từ 31.067 dòng gốc của HttpParamsDataset, pipeline giữ các giá trị thuộc lớp benign (`norm`) hoặc SQLi (`sqli`). Sau khi làm sạch, dataset còn 30.156 mẫu. File CSV dùng hai cột `payload,label`, với `0` là benign và `1` là SQLi.
 
-| Split | Total | Benign | SQLi |
+| Tập | Tổng số | Benign | SQLi |
 |---|---:|---:|---:|
 | Train | 18,093 | 11,582 | 6,511 |
 | Validation | 6,031 | 3,861 | 2,170 |
 | Test | 6,032 | 3,861 | 2,171 |
 
-The split uses stratification and fixed random seed `42`. Empty, conflicting-label, and duplicate payloads are removed before splitting to avoid exact-string leakage across splits.
+Pipeline chia phân tầng với seed `42` sau khi loại chuỗi rỗng, chuỗi trùng và chuỗi có nhãn mâu thuẫn. Kiểm tra trực tiếp trên ba CSV tái tạo cho thấy cả ba cặp train/validation, train/test và validation/test đều có 0 chuỗi trùng y hệt. Các tệp tái tạo khớp từng byte với ba CSV hiện có.
 
 ## Baseline
 
-**Model:** Character TF-IDF (character 2-5 grams) + Logistic Regression with balanced class weights.
+Baseline dùng Character TF-IDF (n-gram ký tự độ dài 2–5) và Logistic Regression với trọng số cân bằng theo lớp.
 
 | Split | Accuracy | SQLi Precision | SQLi Recall | SQLi F1 |
 |---|---:|---:|---:|---:|
 | Validation | 0.9993 | 1.0000 | 0.9982 | 0.9991 |
 | Test | 0.9990 | 1.0000 | 0.9972 | 0.9986 |
 
-## Interpretation and limitation
+Baseline chạy lại từ một bản clone cục bộ cho kết quả khớp với lần trước. Trong 6.032 mẫu test, mô hình bỏ sót 6 mẫu SQLi và có 0 cảnh báo nhầm trên mẫu benign. Script huấn luyện lưu ma trận nhầm lẫn tại `results/baseline_confusion_matrix.png`.
 
-These scores are an initial reproducible baseline on a random split from one public source. They do **not** demonstrate resistance to adversarial or obfuscated SQLi. The next experiments must evaluate a Character-Level CNN on a separately generated obfuscation set and report the resulting Recall change.
+## Phạm vi kết quả
+
+Các điểm số đo trên những tập chia ngẫu nhiên từ cùng một nguồn. Khả năng phát hiện chuỗi SQLi bị che giấu cần được đánh giá trong thí nghiệm riêng.
