@@ -47,6 +47,17 @@ Invoke-Item results/day1_demo.html
 
 Dashboard đọc metric và ma trận nhầm lẫn của lần huấn luyện baseline gần nhất trong `results/`. Xem [bàn giao Ngày 1](docs/DAY1_RESULTS.md) để kiểm tra dữ liệu, kết quả và tài liệu từng vai trò.
 
+## Kiểm tra dữ liệu và demo CNN Ngày 2
+
+Sau khi chuẩn bị dữ liệu và huấn luyện CNN, chạy kiểm tra dữ liệu và mở ứng dụng Streamlit cục bộ.
+
+```powershell
+.\.venv\Scripts\python -m src.data.audit_splits
+.\.venv\Scripts\python -m streamlit run app/cnn_demo.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+```
+
+Kiểm tra dữ liệu ghi số mẫu theo nhãn và số giá trị trùng giữa các tập vào `results/day2_data_audit.json`. Demo đọc `results/cnn/best.pt`, nhận giá trị tham số HTTP và hiển thị nhãn dự đoán cùng confidence SQLi. Xem [bàn giao Ngày 2](docs/DAY2_RESULTS.md).
+
 ## Cấu trúc
 
 `src/data/` xử lý dữ liệu. `src/models/` chứa mô hình. `src/evaluation/` đánh giá mô hình. `app/` chứa demo. `src/attacks/` và `src/rl/` dành cho các thành phần đang phát triển. Dataset, checkpoint và kết quả sinh cục bộ được lưu ngoài Git.
