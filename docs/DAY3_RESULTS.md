@@ -1,38 +1,50 @@
-# Báo cáo ngày 3: Character-Level CNN
+# Kết quả và bàn giao Ngày 3
 
-## Công việc đã thực hiện
+## TV2 · Character-Level CNN
 
-- Hoàn thiện giao diện `CNNPredictor`: nạp checkpoint và vocabulary, nhận một chuỗi payload và trả về `label` cùng `sqli_confidence` để các mô-đun khác tái sử dụng. Nhãn 0 là benign, 1 là SQLi; confidence là điểm softmax của lớp SQLi, chưa được hiệu chỉnh xác suất.
-- Viết script đánh giá checkpoint trên tập test, xuất Accuracy, Precision, Recall, F1 và confusion matrix vào `results/cnn/test_metrics.json`.
-- Kiểm thử đầu vào dài, ký tự chưa có trong vocabulary, tính ổn định của kết quả ở chế độ inference và từ chối đầu vào không phải chuỗi.
-- Cập nhật README giới thiệu dự án và cách chạy các thành phần hiện có.
+`CNNPredictor.predict(payload)` trả nhãn `0` cho benign hoặc `1` cho SQLi, cùng `sqli_confidence` là điểm softmax của lớp SQLi chưa được hiệu chỉnh xác suất. API giữ nguyên cách gọi từ demo và script đánh giá.
 
-## Cấu hình mô hình
+Checkpoint dùng seed 42, batch size 64, learning rate 0,001, đầu vào tối đa 200 ký tự, embedding 32, 64 kênh cho mỗi kernel `[1, 3, 5, 7, 9]` và dropout 0,2. Sau 5 epoch, F1 validation cao nhất là 99,95% và giữ nguyên từ epoch 2 đến epoch 5. Script lưu epoch 2, lần đầu đạt mức F1 đó.
 
-Checkpoint hiện có được chọn ở epoch 2 theo F1 validation, từ lần huấn luyện 5 epoch. Cấu hình: seed 42, batch size 64, learning rate 0.001, chiều dài tối đa 200, embedding 32, 64 kênh cho mỗi kernel `[1, 3, 5, 7, 9]`, dropout 0.2. F1 validation của checkpoint là 0.9995. Đây là thông tin đọc từ checkpoint và lịch sử đã có; ngày 3 không huấn luyện lại mô hình.
+Lần huấn luyện lại trong `results/cnn-day3/` cho cùng vocabulary, cấu hình, epoch được chọn, F1 validation và metric test như checkpoint đang dùng.
 
-## Kết quả trên test chuẩn
+## TV1 · So sánh trên tập test chuẩn
 
-Tập test gồm 6.032 mẫu: 3.861 benign và 2.171 SQLi. Các chỉ số Precision, Recall và F1 trong bảng tính cho lớp SQLi.
+Tập test có 6.032 mẫu, gồm 3.861 benign và 2.171 SQLi. Precision, Recall và F1 tính cho lớp SQLi.
 
-| Mô hình | Accuracy | Precision | Recall | F1 |
+| Mô hình | Accuracy | Precision SQLi | Recall SQLi | F1 SQLi |
 |---|---:|---:|---:|---:|
-| TF-IDF + Logistic Regression | 0.9990 | 1.0000 | 0.9972 | 0.9986 |
-| Character-Level CNN | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+| Character TF-IDF + Logistic Regression | 99,90% | 100,00% | 99,72% | 99,86% |
+| Character-Level CNN | 100,00% | 100,00% | 100,00% | 100,00% |
 
-Confusion matrix CNN (hàng là nhãn thực, cột là dự đoán; thứ tự benign, SQLi): `[[3861, 0], [0, 2171]]`. Kết quả baseline lấy từ `results/baseline_metrics.json`; kết quả CNN được tính bằng script đánh giá trên checkpoint và tập test hiện có.
+Ma trận nhầm lẫn CNN có thứ tự hàng và cột `Benign, SQLi`, với hàng là nhãn thực và cột là nhãn dự đoán. Ma trận `[[3861, 0], [0, 2171]]` được lưu tại `results/cnn/test_confusion_matrix.png`. Kết quả test sau khi lọc đầu vào trùng với train hoặc validation được ghi trong [bàn giao Ngày 2](DAY2_RESULTS.md#kiểm-tra-dữ-liệu).
 
-## Kiểm tra và giới hạn
+## TV3 · Đối chứng chuẩn hóa phòng thủ
 
-Chạy `python -m unittest discover -s tests -v`: 1 kiểm thử đạt. Chạy `python -m src.evaluation.evaluate_cnn`: đánh giá thành công 6.032 mẫu.
+Đầu việc tạo payload che giấu trong lịch ban đầu được thay bằng đánh giá chuẩn hóa trên 12 mẫu benign đối chứng. Mỗi mẫu có ngữ cảnh ghi trước, gồm văn bản URL, văn bản SQLite dùng làm dữ liệu minh họa hoặc văn bản thường. Script ghi chuỗi gốc, chuỗi chuẩn hóa, nhãn, trạng thái thao tác và dự đoán trước/sau vào `results/day3_normalization_controls.json`.
 
-Điểm số trên một phép chia ngẫu nhiên từ cùng một nguồn không chứng minh khả năng tổng quát hóa hoặc chống obfuscation; các chuỗi khác nhau vẫn có thể rất giống nhau. Chưa có bộ adversarial hoặc mô-đun tạo biến đổi trong repository, nên chưa thể báo cáo Recall theo kiểu biến đổi. Việc tạo và đánh giá tập đó thuộc đầu việc chính của thành viên 3 và cần phối hợp tiếp. Điểm confidence chưa được kiểm tra hiệu chỉnh; không nên diễn giải như xác suất rủi ro thực tế.
+| Nhóm đối chứng | Số mẫu | Cảnh báo nhầm trước | Cảnh báo nhầm sau |
+|---|---:|---:|---:|
+| Văn bản URL | 5 | 0 | 0 |
+| Văn bản SQLite | 4 | 0 | 0 |
+| Văn bản thường | 3 | 0 | 0 |
+
+Ba nhóm đối chứng chỉ chứa mẫu benign nên kết quả đo cảnh báo nhầm. Recall SQLi trong bảng trên được đo riêng trên tập test chuẩn. Cả hai phép đo có phạm vi giới hạn ở các tập đã nêu.
+
+## TV4 · Demo
+
+Form Streamlit hỗ trợ nhập giá trị tham số HTTP và kiểm tra hai mẫu có nhãn từ tập test cục bộ. Nút kiểm tra hiển thị nhãn thực, nhãn dự đoán và confidence SQLi cho cả hai lớp. Ảnh demo lưu tại `results/day3_cnn_demo.png`.
+
+Cả 5 kiểm thử tự động đều đạt. Kiểm thử form và kiểm tra trực tiếp trên trình duyệt đều hiển thị đúng kết quả cho hai mẫu có nhãn.
 
 ## Chạy lại
 
 ```powershell
+.\.venv\Scripts\python -m src.models.train_cnn --epochs 5 --batch-size 64 --output-dir results/cnn-day3
+.\.venv\Scripts\python -m src.evaluation.evaluate_cnn --figure results/cnn/test_confusion_matrix.png
+.\.venv\Scripts\python -m src.evaluation.check_normalization
 .\.venv\Scripts\python -m unittest discover -s tests -v
-.\.venv\Scripts\python -m src.evaluation.evaluate_cnn
+.\.venv\Scripts\python -m streamlit run app/cnn_demo.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
 
-Cần chuẩn bị dữ liệu và checkpoint như hướng dẫn trong README. Các kết quả và checkpoint lưu cục bộ, không được theo dõi trong Git.
+Script đánh giá và demo mặc định đọc checkpoint đã có tại `results/cnn/best.pt`. Để đánh giá checkpoint chạy lại, truyền `--checkpoint results/cnn-day3/best.pt --output results/cnn-day3/test_metrics.json` cho script đánh giá.
