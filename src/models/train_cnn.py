@@ -7,11 +7,11 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 from torch import nn
 from torch.utils.data import DataLoader
 
 from src.data.char_dataset import CharVocabulary, PayloadDataset, load_split
+from src.evaluation.metrics import binary_metrics
 from src.models.char_cnn import CharCNN
 
 
@@ -60,14 +60,13 @@ def main():
             for x, y in val_loader:
                 predictions.extend(model(x.to(device)).argmax(dim=1).cpu().tolist())
                 truth.extend(y.tolist())
-        precision, recall, f1, _ = precision_recall_fscore_support(truth, predictions, average="binary", zero_division=0)
+        validation = binary_metrics(truth, predictions)
         row = {"epoch": epoch, "train_loss": total_loss / len(train),
-               "val_accuracy": accuracy_score(truth, predictions), "val_precision": precision,
-               "val_recall": recall, "val_f1": f1}
+               **{f"val_{name}": value for name, value in validation.items()}}
         history.append(row)
         print(json.dumps(row), flush=True)
-        if f1 > best_f1:
-            best_f1 = f1
+        if validation["f1"] > best_f1:
+            best_f1 = validation["f1"]
             torch.save({"model_state": model.state_dict(), "characters": vocab.characters,
                         "config": config, "epoch": epoch, "validation": row}, args.output_dir / "best.pt")
         (args.output_dir / "history.json").write_text(json.dumps(history, indent=2), encoding="utf-8")
