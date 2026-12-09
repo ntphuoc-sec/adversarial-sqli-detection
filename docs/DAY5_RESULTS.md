@@ -1,6 +1,6 @@
 # Báo cáo Ngày 5 — TV3
 
-**T14 — Đang làm.** Đã xác nhận điều kiện kích hoạt trên ba tập dữ liệu và chạy demo một lượt chuẩn hóa phòng thủ. Đầu ra còn thiếu là agent đã huấn luyện và kết quả đánh giá policy trên dữ liệu độc lập.
+**T14 — Đang làm.** Đã xác nhận điều kiện kích hoạt, chạy demo chuẩn hóa phòng thủ và kiểm chứng vòng học, lưu, nạp policy bằng predictor giả lập. Còn thiếu policy huấn luyện với CNN thật và kết quả đánh giá trên dữ liệu độc lập.
 
 ## 1. Kết quả CNN và số lượt có thể kích hoạt
 
@@ -17,6 +17,17 @@
 - **Test chuẩn** có 3.861 mẫu benign và 2.171 mẫu SQLi. CNN dự đoán đúng cả 6.032 mẫu. Accuracy, Precision, Recall và F1 đều đạt **100% trên tập này**. Với điều kiện kích hoạt hiện tại, pipeline có agent sẽ giữ nguyên dự đoán CNN trên tập test này vì có **0 lượt** được mở.
 
 Một lượt đủ điều kiện trong tập train chỉ phù hợp để kiểm tra luồng xử lý. Cần thêm dữ liệu có nhãn và có ngữ cảnh để huấn luyện policy và đánh giá tác động lên Recall, trong khi giữ lại tập đánh giá độc lập.
+
+### Kiểm tra hai lượt `skip` với điều kiện kích hoạt bình thường
+
+Cả hai mẫu đều tự mở lượt ở ngưỡng 40–60%. Sau một bước `skip`, confidence và nhãn dự đoán giữ nguyên.
+
+| Tập | Nhãn thật | CNN trước → sau | Confidence trước → sau | Số bước | Lý do dừng cuối |
+|---|---|---|---|---:|---|
+| Train | SQLi (`1`) | Benign (`0`) → Benign (`0`) | 44,8910% → 44,8910% | 1 | `skip` |
+| Validation | Benign (`0`) | Benign (`0`) → Benign (`0`) | 43,9149% → 43,9149% | 1 | `skip` |
+
+Ca train vẫn bị bỏ sót khi chọn `skip`. Ca validation giữ nguyên nhãn benign và là mốc để so sánh cảnh báo nhầm khi thử policy đã học.
 
 ## 2. Demo chuẩn hóa phòng thủ trên Streamlit
 
@@ -35,9 +46,20 @@ Mẫu vẫn được CNN phân loại là benign. Điểm SQLi tăng **8,6702 đ
 
 Bộ đối chứng chuẩn hóa gồm **12 mẫu benign** có **0 cảnh báo nhầm trước và 0 cảnh báo nhầm sau**. Bộ kiểm thử tự động ghi nhận **10/10 bài đạt**.
 
+### Kiểm thử vòng học bằng predictor giả lập
+
+Script `src/rl/train_policy.py` đã chạy vòng học, lưu bảng Q vào `results/day5_policy_smoke.json` và nạp lại policy để kiểm tra hai ca. File JSON ghi phạm vi `simulated`.
+
+| Ca giả lập | Thao tác sau khi nạp lại policy | Nhãn cuối | Lý do dừng |
+|---|---|---:|---|
+| `benign_control` | `skip` | 0 | `skip` |
+| `simulated_miss` | `normalize_whitespace` → `skip` | 1 | `skip` |
+
+Hai ca cho kết quả đúng kỳ vọng. Bài thử xác nhận vòng học và việc lưu, nạp policy. Kết quả huấn luyện với CNN thật và các chỉ số Recall, cảnh báo nhầm trên tập đánh giá riêng vẫn đang chờ dữ liệu phù hợp.
+
 ## 3. Phần còn lại của Ngày 5
 
-1. **T14 — TV3:** Dùng `skip` ngay và chuỗi chuẩn hóa cố định làm hai mốc so sánh. Dùng ca train đủ điều kiện để kiểm tra luồng xử lý và giữ ca benign ở validation để kiểm tra cảnh báo nhầm. Sau khi có đủ dữ liệu phù hợp, huấn luyện policy với checkpoint CNN cố định và lưu nhật ký thao tác, nhãn dự đoán, điểm trước/sau, reward và lý do dừng.
+1. **T14 — TV3:** Đã kiểm tra `skip` trên một ca train và một ca validation đủ điều kiện, đồng thời xác nhận policy giả lập nạp lại được. Sau khi có đủ dữ liệu phù hợp, huấn luyện policy với checkpoint CNN cố định và lưu nhật ký thao tác, nhãn dự đoán, điểm trước/sau, reward và lý do dừng. Dùng `skip` ngay và chuỗi chuẩn hóa cố định làm hai mốc so sánh.
 2. **T15 — phối hợp TV1:** Bàn giao bảng so sánh CNN gốc, CNN với chuỗi cố định và CNN với agent. Ghi Recall SQLi, số cảnh báo nhầm và số lượt thực sự được kích hoạt cho mỗi phương án. Kết quả trên test chuẩn hiện chỉ là mốc CNN với điều kiện kích hoạt hiện tại.
 3. **T16 — phối hợp TV4:** Dùng ảnh demo đã chụp và bảng thao tác ở trên để bàn giao luồng hiển thị. Khi có policy, bổ sung nhật ký một lượt do agent điều khiển cho phần tích hợp.
 
@@ -52,6 +74,7 @@ python -m src.evaluation.evaluate_confidence --test data/processed/train.csv --o
 python -m src.evaluation.evaluate_confidence --test data/processed/val.csv --output results/day5_val_confidence.json
 python -m src.evaluation.check_normalization
 python -m unittest discover -s tests -v
+python -m src.rl.train_policy
 python -m streamlit run app/cnn_demo.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
 
