@@ -1,0 +1,2 @@
+# Preserve the published CSV bytes on every platform.
+data/processed/*.csv -text whitespace=cr-at-eol

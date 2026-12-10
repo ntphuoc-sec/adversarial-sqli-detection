@@ -62,7 +62,7 @@ Báo cáo chi tiết nằm ở `results/day4_confidence.json`. Cả 10 bài ki�
 
 ## Bàn giao cho Ngày 5
 
-Clone `main`, cài môi trường và [tái tạo ba CSV chuẩn](../data/DATASET.md#tái-tạo-dữ-liệu-từ-bản-clone-mới). Checkpoint [`results/cnn/best.pt`](../results/cnn/best.pt) là bản dùng cho báo cáo Ngày 4. Giữ cố định checkpoint khi so sánh CNN gốc, CNN với chuỗi chuẩn hóa cố định và CNN với policy. Các báo cáo có sẵn trong [`results/day4/`](../results/day4/).
+Clone `main` và cài môi trường. [Ba CSV chuẩn](../data/DATASET.md#ba-tập-dữ-liệu-chuẩn) và checkpoint [`results/cnn/best.pt`](../results/cnn/best.pt) có sẵn trong repo. Giữ cố định checkpoint khi so sánh CNN gốc, CNN với chuỗi chuẩn hóa cố định và CNN với policy. Các báo cáo có sẵn trong [`results/day4/`](../results/day4/).
 
 | Tập CNN | Số mẫu | Benign trong vùng 40–60% | SQLi trong vùng 40–60% | SQLi bị bỏ sót |
 |---|---:|---:|---:|---:|

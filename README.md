@@ -17,10 +17,9 @@ py -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-Tải dữ liệu theo [data/DATASET.md](data/DATASET.md), sau đó chạy:
+Ba tập dữ liệu chuẩn có sẵn trong `data/processed/`. Để huấn luyện lại, chạy:
 
 ```powershell
-.\.venv\Scripts\python -m src.data.prepare_dataset
 .\.venv\Scripts\python -m src.models.train_baseline
 .\.venv\Scripts\python -m src.models.train_cnn --epochs 5 --batch-size 64
 .\.venv\Scripts\python -m src.evaluation.evaluate_cnn
@@ -69,7 +68,7 @@ Trong demo, chọn **Kiểm tra hai mẫu có nhãn từ tập test** để xem 
 
 ## Môi trường RL và demo Ngày 4
 
-Để bắt đầu Ngày 5 từ bản clone mới, dùng checkpoint CNN có sẵn tại `results/cnn/best.pt` và tái tạo ba tập chuẩn theo [hướng dẫn dữ liệu](data/DATASET.md). Xem [bàn giao Ngày 4](docs/DAY4_RESULTS.md#bàn-giao-cho-ngày-5) để biết các báo cáo đã có và phần dữ liệu còn thiếu cho T14.
+Để bắt đầu Ngày 5 từ bản clone mới, dùng checkpoint CNN tại `results/cnn/best.pt` và ba tập chuẩn trong `data/processed/`. Xem [bàn giao Ngày 4](docs/DAY4_RESULTS.md#bàn-giao-cho-ngày-5) để biết các báo cáo đã có và phần dữ liệu còn thiếu cho T14.
 
 ```powershell
 .\.venv\Scripts\python -m src.evaluation.evaluate_confidence
@@ -83,4 +82,4 @@ Trong **Nhật ký chuẩn hóa phòng thủ**, chọn **Chạy mẫu đối ch�
 
 ## Cấu trúc
 
-`src/data/` xử lý dữ liệu. `src/models/` chứa mô hình. `src/evaluation/` đánh giá mô hình. `src/rl/` chứa môi trường chuẩn hóa phòng thủ. `app/` chứa demo. Git lưu checkpoint CNN dùng chung và các báo cáo bàn giao trong `results/day4/`. Các CSV được tái tạo từ nguồn đã ghim.
+`src/data/` xử lý dữ liệu. `src/models/` chứa mô hình. `src/evaluation/` đánh giá mô hình. `src/rl/` chứa môi trường chuẩn hóa phòng thủ. `app/` chứa demo. Git lưu ba tập CSV chuẩn, checkpoint CNN và các báo cáo bàn giao trong `results/day4/`. Xem [nguồn và cách tái tạo dữ liệu](data/DATASET.md).

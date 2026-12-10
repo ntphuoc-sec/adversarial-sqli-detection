@@ -10,6 +10,9 @@ data/raw/*
 !data/raw/.gitkeep
 data/processed/*
 !data/processed/.gitkeep
+!data/processed/train.csv
+!data/processed/val.csv
+!data/processed/test.csv
 data/adversarial/*
 !data/adversarial/.gitkeep
 results/*
