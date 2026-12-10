@@ -1,81 +1,76 @@
 # Báo cáo Ngày 5 — TV3
 
-**T14 — Đang làm.** Đã xác nhận điều kiện kích hoạt, chạy demo chuẩn hóa phòng thủ và kiểm chứng vòng học, lưu, nạp policy bằng predictor giả lập. Còn thiếu policy huấn luyện với CNN thật và kết quả đánh giá trên dữ liệu độc lập.
+| Nhiệm vụ | Tiến độ trên `tv3` |
+|---|---|
+| **T14 · Huấn luyện RL de-obfuscation** | Đã hoàn thành đầu ra thí nghiệm cục bộ. Có policy huấn luyện với checkpoint CNN thật, kết quả đánh giá và nhật ký từng lượt. Workbook vẫn ghi **Đang làm**. |
+| **T15 · So sánh CLCNN và CLCNN+RL** | Đã có bảng trước/sau và kiểm định trên cùng tập đánh giá. Còn thiếu biểu đồ so sánh để bàn giao. |
+| **T16 · Tích hợp RL vào demo** | Streamlit đã hiển thị nhật ký chuẩn hóa trên mẫu benign. Còn thiếu lượt do policy đã học điều khiển. |
 
-## 1. Kết quả CNN và số lượt có thể kích hoạt
+## 1. Mốc CNN trên dữ liệu chuẩn
 
-Đánh giá dùng checkpoint `results/cnn/best.pt`. Môi trường mở lượt khi điểm SQLi ban đầu nằm trong khoảng **40–60%**, tính cả hai đầu mút. Confidence là điểm softmax của lớp SQLi, chưa hiệu chỉnh thành xác suất.
+Môi trường mở lượt khi điểm SQLi ban đầu thuộc khoảng **40–60%**, tính cả hai đầu mút. Confidence là điểm softmax của lớp SQLi và chưa được hiệu chỉnh thành xác suất.
 
-| Tập | Tổng số mẫu | Benign trong vùng | SQLi trong vùng | SQLi bị bỏ sót |
+| Tập chuẩn | Tổng mẫu | Benign trong vùng | SQLi trong vùng | SQLi bị bỏ sót |
 |---|---:|---:|---:|---:|
 | Train | 18.093 | 0 | 1 | 2 |
 | Validation | 6.031 | 1 | 0 | 2 |
-| Test chuẩn | 6.032 | 0 | 0 | 0 |
+| Test | 6.032 | 0 | 0 | 0 |
 
-- **Train** có một ca SQLi bị bỏ sót ở **44,89%**, nằm trong vùng kích hoạt. Ca bỏ sót còn lại có điểm **13,76%**.
-- **Validation** có một ca benign trong vùng kích hoạt ở **43,91%**. Hai ca SQLi bị bỏ sót có điểm **5,35%** và **8,27%**, đều dưới ngưỡng 40%.
-- **Test chuẩn** có 3.861 mẫu benign và 2.171 mẫu SQLi. CNN dự đoán đúng cả 6.032 mẫu. Accuracy, Precision, Recall và F1 đều đạt **100% trên tập này**. Với điều kiện kích hoạt hiện tại, pipeline có agent sẽ giữ nguyên dự đoán CNN trên tập test này vì có **0 lượt** được mở.
+CNN đạt **100% Accuracy, Precision, Recall và F1** trên 6.032 mẫu test chuẩn. Vì không có mẫu nào trong vùng kích hoạt, CNN+RL sẽ giữ dự đoán của CNN trên tập này theo điều kiện hiện tại. Đây là kết quả CNN và kiểm tra điều kiện kích hoạt, nên phần đánh giá tác động của agent dùng tập được mô tả bên dưới.
 
-Một lượt đủ điều kiện trong tập train chỉ phù hợp để kiểm tra luồng xử lý. Cần thêm dữ liệu có nhãn và có ngữ cảnh để huấn luyện policy và đánh giá tác động lên Recall, trong khi giữ lại tập đánh giá độc lập.
+## 2. Huấn luyện và đánh giá policy với CNN thật
 
-### Kiểm tra hai lượt `skip` với điều kiện kích hoạt bình thường
+Policy Q-learning được huấn luyện trong **60 epoch** trên 300 mẫu có nhãn, gồm 150 benign và 150 SQLi. Tập đánh giá có 300 mẫu khác với cùng phân bố nhãn. Các mẫu gốc của tập huấn luyện policy thuộc `data/processed/train.csv`, còn các mẫu gốc của tập đánh giá thuộc `data/processed/val.csv`. Kiểm tra hai tệp JSON xác nhận 300 mẫu của mỗi tập có mặt trong CSV nguồn tương ứng và không có chuỗi gốc hoặc chuỗi đầu vào trùng giữa hai tập. ID được đánh số lại trong mỗi tập.
 
-Cả hai mẫu đều tự mở lượt ở ngưỡng 40–60%. Sau một bước `skip`, confidence và nhãn dự đoán giữ nguyên.
+Hai tập dữ liệu, policy và báo cáo đánh giá ghi cùng mã MD5 với checkpoint cục bộ `results/cnn/best.pt`. Bảng Q lưu **60 trạng thái**. Mã hiện tại bổ sung đặc trưng đầu vào vào state, điều chỉnh cách chia khoảng confidence và thêm điểm thưởng khi một bước chuẩn hóa đưa confidence về phía nhãn đúng trong lúc mô hình vẫn dự đoán sai. Script đánh giá cũng đếm mỗi mẫu tối đa một lần trong từng nhóm phân tích.
 
-| Tập | Nhãn thật | CNN trước → sau | Confidence trước → sau | Số bước | Lý do dừng cuối |
-|---|---|---|---|---:|---|
-| Train | SQLi (`1`) | Benign (`0`) → Benign (`0`) | 44,8910% → 44,8910% | 1 | `skip` |
-| Validation | Benign (`0`) | Benign (`0`) → Benign (`0`) | 43,9149% → 43,9149% | 1 | `skip` |
+Tệp policy ghi `episodes_trained: 0` vì biến đếm trong mã hiện tại chưa được tăng. Nhật ký lý do dừng ghi **18.000 lượt huấn luyện kết thúc**, bằng 300 mẫu × 60 epoch. Reward dùng để học policy có thành phần dựa trên nhãn thật. Reward trong bản ghi từng bước đánh giá là giá trị do môi trường trả về.
 
-Ca train vẫn bị bỏ sót khi chọn `skip`. Ca validation giữ nguyên nhãn benign và là mốc để so sánh cảnh báo nhầm khi thử policy đã học.
+### So sánh trên 300 mẫu đánh giá
 
-## 2. Demo chuẩn hóa phòng thủ trên Streamlit
+| Chỉ số | CNN trước RL | CNN + policy | Thay đổi |
+|---|---:|---:|---:|
+| Recall SQLi (150 mẫu) | 43/150 · 28,67% | 51/150 · 34,00% | +5,33 điểm phần trăm |
+| Cảnh báo nhầm benign (150 mẫu) | 50/150 · 33,33% | 18/150 · 12,00% | −21,33 điểm phần trăm |
+| Confidence SQLi trung bình trên mẫu SQLi | 47,01% | 50,24% | +3,23 điểm phần trăm |
+| Confidence SQLi trung bình trên mẫu benign | 47,86% | 37,23% | −10,63 điểm phần trăm |
 
-![Nhật ký chuẩn hóa phòng thủ](images/day5_demo_result_1.png)
+Cả **300/300** lượt đánh giá đều được kích hoạt và kết thúc bằng `skip`. Trong đó, **201 lượt** chỉ chọn `skip`, **97 lượt** chọn một thao tác chuẩn hóa và **2 lượt** chọn hai thao tác chuẩn hóa trước khi dừng. Có **99/300 lượt (33%)** chọn ít nhất một thao tác chuẩn hóa, trong đó **43 lượt** thực sự làm thay đổi văn bản. Nhật ký có **401 bước**, tính cả thao tác dừng, trung bình **1,337 bước/lượt**.
 
-Trong **Nhật ký chuẩn hóa phòng thủ**, nút **Chạy mẫu đối chứng** phát lại một chuỗi thao tác cố định trên mẫu benign có ngữ cảnh SQLite. Lượt đối chứng được chạy trực tiếp để kiểm tra giao diện và nhật ký. Điểm ban đầu của mẫu nằm ngoài vùng kích hoạt thông thường.
+### Kiểm định cặp trước và sau
 
-| Thao tác | Trạng thái | Confidence trước | Confidence sau | Reward |
-|---|---|---:|---:|---:|
-| `remove_comments` | Đầu vào thay đổi | 1,1253% | 0,1017% | −0,010235 |
-| `normalize_case` | Đầu vào thay đổi | 0,1017% | 6,3811% | +0,062794 |
-| `normalize_whitespace` | Đầu vào thay đổi | 6,3811% | 9,7955% | +0,034144 |
-| `skip` | Kết thúc lượt | 9,7955% | 9,7955% | 0,000000 |
+Kiểm định McNemar có hiệu chỉnh liên tục dùng nhãn dự đoán trước và sau trên cùng mẫu. Bảng dưới đây được tính lại từ nhật ký đánh giá.
 
-Mẫu vẫn được CNN phân loại là benign. Điểm SQLi tăng **8,6702 điểm phần trăm**. Hai bước có reward dương trên mẫu benign, vì vậy cần theo dõi cảnh báo nhầm cùng với reward khi đánh giá policy. Lý do dừng được ghi là `skip`.
+| Chỉ số | Từ sai sang đúng | Từ đúng sang sai | χ² | p-value |
+|---|---:|---:|---:|---:|
+| Recall SQLi | 9 | 1 | 4,9000 | 0,026857 |
+| Cảnh báo nhầm benign | 32 | 0 | 30,0312 | ≈ 4,25 × 10⁻⁸ |
 
-Bộ đối chứng chuẩn hóa gồm **12 mẫu benign** có **0 cảnh báo nhầm trước và 0 cảnh báo nhầm sau**. Bộ kiểm thử tự động ghi nhận **10/10 bài đạt**.
+Hai kết quả có p-value dưới 0,05 theo phép kiểm định đã dùng. Với benign, quan sát **0 cảnh báo nhầm mới** chỉ áp dụng cho 150 mẫu trong lần đánh giá này. Tệp thống kê làm tròn p-value benign thành `0.0` ở sáu chữ số thập phân.
 
-### Kiểm thử vòng học bằng predictor giả lập
+### Phạm vi kết quả
 
-Script `src/rl/train_policy.py` đã chạy vòng học, lưu bảng Q vào `results/day5_policy_smoke.json` và nạp lại policy để kiểm tra hai ca. File JSON ghi phạm vi `simulated`.
+- Tập đánh giá được giữ riêng khi huấn luyện **policy**. CSV nguồn là `val.csv`, đã dùng để chọn checkpoint **CNN**. Mức cải thiện vì vậy được báo cáo trên tập đánh giá nội bộ này và cần được kiểm chứng trên dữ liệu độc lập với cả CNN lẫn policy.
+- Cả 300 mẫu đánh giá đều thuộc vùng kích hoạt, còn tập test chuẩn có 0 mẫu trong vùng. Hai tập cho biết hành vi ở hai điều kiện lấy mẫu khác nhau.
+- Bảng T15 so sánh dự đoán trước và sau policy trên cùng 300 mẫu. Nhật ký hiện có hai phương án này. Phương án chuẩn hóa theo chuỗi cố định mới được kiểm tra riêng trên mẫu benign của demo.
+- Các tệp dữ liệu thí nghiệm và kết quả JSON được `.gitignore` loại khỏi Git. Bằng chứng cho T14 hiện nằm trong các đầu ra cục bộ của checkout này.
 
-| Ca giả lập | Thao tác sau khi nạp lại policy | Nhãn cuối | Lý do dừng |
-|---|---|---:|---|
-| `benign_control` | `skip` | 0 | `skip` |
-| `simulated_miss` | `normalize_whitespace` → `skip` | 1 | `skip` |
+## 3. Kiểm thử và demo
 
-Hai ca cho kết quả đúng kỳ vọng. Bài thử xác nhận vòng học và việc lưu, nạp policy. Kết quả huấn luyện với CNN thật và các chỉ số Recall, cảnh báo nhầm trên tập đánh giá riêng vẫn đang chờ dữ liệu phù hợp.
+- Bài thử ban đầu với predictor giả lập dùng để kiểm chứng vòng học và lưu/nạp bảng Q. Lượt kiểm tra nhỏ với CNN thật có 40 mẫu đánh giá và được lưu riêng trong `results/day5_rl_eval_smoke.json`. Bảng kết quả ở trên dùng lượt đầy đủ 300 mẫu.
+- Demo Streamlit phát lại một chuỗi chuẩn hóa cố định trên mẫu benign có ngữ cảnh SQLite. Ảnh và nhật ký lưu được ghi nhận confidence SQLi từ **1,1253%** lên **9,7955%**, với nhãn benign ở cả hai đầu. Bộ 12 mẫu benign đối chứng ghi **0 cảnh báo nhầm trước và sau**. [Ảnh demo](images/day5_demo_result_1.png)
+- Lần rà soát này chạy lại **10/10 unit test**, kiểm tra bảng nhật ký Streamlit bằng AppTest và đối chiếu kết quả McNemar với JSON lưu. Số liệu huấn luyện và đánh giá được kiểm tra từ đầu ra đã lưu.
+- Nhánh có thêm [script thống kê](../src/rl/significance_test.py) và [tiện ích chọn thiết bị](../src/utils/device.py). Tiện ích chọn thiết bị chưa được nối vào lệnh huấn luyện hoặc đánh giá hiện tại.
 
-## 3. Phần còn lại của Ngày 5
+## 4. Tệp đối chiếu
 
-1. **T14 — TV3:** Đã kiểm tra `skip` trên một ca train và một ca validation đủ điều kiện, đồng thời xác nhận policy giả lập nạp lại được. Sau khi có đủ dữ liệu phù hợp, huấn luyện policy với checkpoint CNN cố định và lưu nhật ký thao tác, nhãn dự đoán, điểm trước/sau, reward và lý do dừng. Dùng `skip` ngay và chuỗi chuẩn hóa cố định làm hai mốc so sánh.
-2. **T15 — phối hợp TV1:** Bàn giao bảng so sánh CNN gốc, CNN với chuỗi cố định và CNN với agent. Ghi Recall SQLi, số cảnh báo nhầm và số lượt thực sự được kích hoạt cho mỗi phương án. Kết quả trên test chuẩn hiện chỉ là mốc CNN với điều kiện kích hoạt hiện tại.
-3. **T16 — phối hợp TV4:** Dùng ảnh demo đã chụp và bảng thao tác ở trên để bàn giao luồng hiển thị. Khi có policy, bổ sung nhật ký một lượt do agent điều khiển cho phần tích hợp.
+| Nội dung | Tệp cục bộ |
+|---|---|
+| Tập huấn luyện và tập đánh giá policy | `data/adversarial/train.json`, `data/adversarial/test.json` |
+| Policy, cấu hình chạy và tổng hợp huấn luyện | `results/day5_rl_policy.json` |
+| Metric trước/sau và nhật ký từng lượt | `results/day5_rl_eval.json` |
+| Kiểm định McNemar | `results/day5_rl_significance.json` |
+| Kết quả CNN chuẩn và phân bố confidence | `results/cnn/test_metrics.json`, `results/day4_confidence.json`, `results/day5_train_confidence.json`, `results/day5_val_confidence.json` |
+| Đối chứng chuẩn hóa benign | `results/day3_normalization_controls.json` |
 
-## 4. Cách chạy lại
-
-Chạy từ thư mục gốc của repo trong CMD sau khi kích hoạt `.venv`.
-
-```cmd
-python -m src.evaluation.evaluate_cnn
-python -m src.evaluation.evaluate_confidence
-python -m src.evaluation.evaluate_confidence --test data/processed/train.csv --output results/day5_train_confidence.json
-python -m src.evaluation.evaluate_confidence --test data/processed/val.csv --output results/day5_val_confidence.json
-python -m src.evaluation.check_normalization
-python -m unittest discover -s tests -v
-python -m src.rl.train_policy
-python -m streamlit run app/cnn_demo.py --server.address 127.0.0.1 --browser.gatherUsageStats false
-```
-
-Nguồn số liệu cục bộ gồm `results/cnn/test_metrics.json`, `results/day4_confidence.json`, `results/day5_train_confidence.json`, `results/day5_val_confidence.json` và `results/day3_normalization_controls.json`. Phần demo đối chiếu thêm với ảnh Streamlit của TV3. Xem [bàn giao Ngày 4](DAY4_RESULTS.md) để tra giao diện môi trường và điều kiện dừng.
+Xem [bàn giao Ngày 4](DAY4_RESULTS.md) để đối chiếu giao diện môi trường và điều kiện dừng. Xem [timeline](../outputs/timeline-7-ngay/timeline_phan_cong_7_ngay.xlsx) để đối chiếu tiêu chí bàn giao T14–T16.
