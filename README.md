@@ -78,6 +78,15 @@ Trong demo, chọn **Kiểm tra hai mẫu có nhãn từ tập test** để xem 
 
 Trong **Nhật ký chuẩn hóa phòng thủ**, chọn **Chạy mẫu đối chứng** để xem văn bản trước/sau, các thao tác và reward của một lượt chuẩn hóa cố định. Lệnh đánh giá ghi phân bố confidence, chỉ số mẫu demo, ca bỏ sót và nhật ký đối chứng vào `results/day4_confidence.json`.
 
+Để xem bảng so sánh và action log của agent trong **Nhật ký action agent RL**, tạo tập adversarial và chạy đánh giá policy:
+
+```powershell
+.\.venv\Scripts\python -m src.rl.build_adversarial_set
+.\.venv\Scripts\python -m src.rl.train_policy
+```
+
+Demo đọc `results/day5_rl_eval.json`, hiển thị so sánh CNN gốc / CNN + skip / CNN + agent, payload trước/sau, confidence và reward từng bước. Episode `1-017` được chọn mặc định nếu có; nếu chưa tạo kết quả, giao diện hiển thị hướng dẫn chạy lệnh.
+
 `NormalizationEnvironment` nhận `CNNPredictor.predict`, đầu vào và ngữ cảnh URL/SQLite nếu nguồn dữ liệu xác nhận. Lượt thông thường mở khi confidence ban đầu thuộc `[0.4, 0.6]`. Đọc `observation` và `stop_reason` trước khi gọi `step(action)`. Mỗi bước trả về một `Transition` gồm trạng thái, văn bản trước/sau, reward và lý do dừng. Xem [đặc tả và bàn giao Ngày 4](docs/DAY4_RESULTS.md).
 
 ## Cấu trúc
