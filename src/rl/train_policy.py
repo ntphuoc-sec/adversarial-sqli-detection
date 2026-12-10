@@ -1,88 +1,315 @@
+"""Train a tabular Q-learning policy for defensive normalization (T14).
+
+Uses the real CNNPredictor checkpoint and the synthetic adversarial sets
+built by build_adversarial_set.py (train.json / test.json). The reward used
+for learning is shaped from the sample's true label (was the CNN right
+before vs after the action), not the environment's raw confidence-delta
+reward, because the raw reward does not know the ground truth and would
+happily reward raising SQLi confidence on a benign sample.
+"""
+
+import argparse
+import hashlib
 import json
+from collections import Counter, defaultdict
+from dataclasses import asdict
 from pathlib import Path
 from random import Random
 
-from src.rl.environment import NormalizationEnvironment
-from src.rl.run_episode import run_episode
+from src.models.predict_cnn import CNNPredictor
+from src.rl.environment import ACTIONS, NormalizationEnvironment
 
 
-ACTIONS = ("skip", "normalize_whitespace")
+LEARNING_RATE = 0.3
+DISCOUNT = 0.9
+EPSILON_START = 0.3
+EPSILON_MIN = 0.05
+EPSILON_DECAY = 0.95  # per epoch
+STEP_PENALTY = 0.01
+EPOCHS = 60
 
 
-def state_key(observation):
-    confidence_bin = min(19, int(observation.sqli_confidence * 20))
+def state_key(observation) -> str:
+    confidence_bin = min(19, max(0, int(observation.sqli_confidence * 20)))
     return f"{observation.label}:{confidence_bin}:{observation.remaining_actions}"
 
 
-def greedy_action(q_table, observation):
-    values = q_table.get(state_key(observation), {})
+def greedy_action(q_table: dict, observation) -> str:
+    """Greedy action, fallback về `skip` cho state chưa thăm để policy non
+    không bắn normalization bừa trước khi học được gì."""
+    values = q_table.get(state_key(observation))
+    if not values:
+        return "skip"
     return max(ACTIONS, key=lambda action: values.get(action, 0.0))
 
 
-def train_episode(environment, true_label, q_table, rng):
+def epsilon_at(epoch: int) -> float:
+    return max(EPSILON_MIN, EPSILON_START * (EPSILON_DECAY ** epoch))
+
+
+def train_episode(environment, true_label, q_table, rng, epsilon, stats):
     while environment.stop_reason is None:
         observation = environment.observation
         state = state_key(observation)
 
-        if rng.random() < 0.35:
+        if rng.random() < epsilon:
             action = rng.choice(ACTIONS)
         else:
             action = greedy_action(q_table, observation)
 
         step = environment.step(action)
+        stats["actions"][action] += 1
+
         correct_before = int(step.before.label == true_label)
         correct_after = int(step.after.label == true_label)
         reward = correct_after - correct_before
         if action != "skip":
-            reward -= 0.01
+            reward -= STEP_PENALTY
+        stats["total_reward"] += reward
 
         future_value = 0.0
         if step.stop_reason is None:
             next_values = q_table.get(state_key(step.after), {})
-            future_value = max(next_values.get(a, 0.0) for a in ACTIONS)
+            future_value = max((next_values.get(a, 0.0) for a in ACTIONS), default=0.0)
 
         values = q_table.setdefault(state, {})
         previous = values.get(action, 0.0)
-        values[action] = previous + 0.3 * (reward + 0.9 * future_value - previous)
+        values[action] = previous + LEARNING_RATE * (reward + DISCOUNT * future_value - previous)
+
+        if step.stop_reason is not None:
+            stats["stop_reasons"][step.stop_reason] += 1
 
 
-def simulated_predict(text):
-    normalized = "  " not in text
-    if "Name" in text:
-        # Tình huống giả lập: chuẩn hóa làm phát sinh cảnh báo nhầm.
-        return {"label": int(normalized), "sqli_confidence": 0.55 if normalized else 0.43}
+def _greedy_episode(environment, q_table):
+    """Roll out greedy policy, track (action, step) để có action name."""
+    transitions = []
+    while environment.stop_reason is None:
+        action = greedy_action(q_table, environment.observation)
+        step = environment.step(action)
+        transitions.append((action, step))
+    return transitions
 
-    # Tình huống giả lập: chuẩn hóa sửa được dự đoán sai.
-    return {"label": int(normalized), "sqli_confidence": 0.80 if normalized else 0.49}
+
+def _file_md5(path: Path):
+    if not path.exists():
+        return None
+    h = hashlib.md5()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(8192), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
-def main():
-    samples = (
-        ("benign_control", "SELECT  Name FROM Catalog", 0),
-        ("simulated_miss", "SELECT  Price FROM Catalog", 1),
+def load_adversarial_set(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def make_environment(predictor, sample):
+    return NormalizationEnvironment(
+        predictor.predict, sample["payload"],
+        url_encoded=sample["url_encoded"], sqlite_text=sample["sqlite_text"],
     )
-    rng = Random(42)
-    q_table = {}
 
-    for _ in range(100):
-        for _, text, label in samples:
-            env = NormalizationEnvironment(simulated_predict, text, sqlite_text=True)
-            train_episode(env, label, q_table, rng)
 
-    output = Path("results/day5_policy_smoke.json")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(
-        json.dumps({"scope": "simulated", "q_table": q_table}, indent=2),
-        encoding="utf-8",
-    )
-    restored = json.loads(output.read_text(encoding="utf-8"))["q_table"]
+def run_training(samples, predictor, rng) -> tuple[dict, dict]:
+    q_table: dict = {}
+    skipped_out_of_band = 0
+    episodes_trained = 0
+    stats = {"actions": Counter(), "stop_reasons": Counter(), "total_reward": 0.0}
 
-    for name, text, _ in samples:
-        env = NormalizationEnvironment(simulated_predict, text, sqlite_text=True)
-        steps, reason = run_episode(env, lambda obs: greedy_action(restored, obs))
-        print(name, [step.action for step in steps], "label =", env.observation.label, "stop =", reason)
+    for epoch in range(EPOCHS):
+        epsilon = epsilon_at(epoch)
+        rng.shuffle(samples)
+        for sample in samples:
+            env = make_environment(predictor, sample)
+            if env.stop_reason is not None:
+                skipped_out_of_band += 1
+                continue
+            train_episode(env, sample["true_label"], q_table, rng, epsilon, stats)
+            episodes_trained += 1
 
-    print("Saved:", output)
+    train_summary = {
+        "epochs": EPOCHS,
+        "episodes_trained": episodes_trained,
+        "skipped_out_of_band": skipped_out_of_band,
+        "num_states": len(q_table),
+        "total_reward": round(stats["total_reward"], 4),
+        "avg_reward_per_step": round(
+            stats["total_reward"] / max(1, sum(stats["actions"].values())), 6),
+        "action_distribution": dict(stats["actions"]),
+        "stop_reason_distribution": dict(stats["stop_reasons"]),
+        "epsilon_start": EPSILON_START,
+        "epsilon_end": round(epsilon_at(EPOCHS - 1), 4),
+    }
+    if skipped_out_of_band:
+        print(f"[canh bao] {skipped_out_of_band} luot bi bo qua vi mau khong con trong vung bat dinh.")
+    return q_table, train_summary
+
+
+def _safe_rate(values):
+    return round(sum(values) / len(values), 4) if values else None
+
+
+def evaluate(samples, predictor, q_table):
+    episodes = []
+    recall_before, recall_after = [], []
+    fp_before, fp_after = [], []
+    conf_before_sqli, conf_after_sqli = [], []
+    conf_before_benign, conf_after_benign = [], []
+    action_counts: Counter = Counter()
+    stop_reasons: Counter = Counter()
+    bypassed = 0
+    per_tech = defaultdict(lambda: {
+        "sqli": 0, "sqli_recall_before": 0, "sqli_recall_after": 0,
+        "benign": 0, "benign_fp_before": 0, "benign_fp_after": 0,
+    })
+
+    for sample in samples:
+        env = make_environment(predictor, sample)
+        obs0 = env.observation
+        label_before = obs0.label
+        conf_before = obs0.sqli_confidence
+        was_bypassed = env.stop_reason is not None
+        if was_bypassed:
+            transitions, reason = [], env.stop_reason
+            bypassed += 1
+        else:
+            transitions = _greedy_episode(env, q_table)
+            reason = env.stop_reason
+        label_after = env.observation.label
+        conf_after = env.observation.sqli_confidence
+        true_label = sample["true_label"]
+
+        for action, _step in transitions:
+            action_counts[action] += 1
+        stop_reasons[reason or "unknown"] += 1
+
+        if true_label == 1:
+            recall_before.append(int(label_before == 1))
+            recall_after.append(int(label_after == 1))
+            conf_before_sqli.append(conf_before)
+            conf_after_sqli.append(conf_after)
+        else:
+            fp_before.append(int(label_before == 1))
+            fp_after.append(int(label_after == 1))
+            conf_before_benign.append(conf_before)
+            conf_after_benign.append(conf_after)
+
+        for tech in sample.get("techniques", ()):
+            bucket = per_tech[tech]
+            if true_label == 1:
+                bucket["sqli"] += 1
+                bucket["sqli_recall_before"] += int(label_before == 1)
+                bucket["sqli_recall_after"] += int(label_after == 1)
+            else:
+                bucket["benign"] += 1
+                bucket["benign_fp_before"] += int(label_before == 1)
+                bucket["benign_fp_after"] += int(label_after == 1)
+
+        episodes.append({
+            "id": sample["id"],
+            "true_label": true_label,
+            "techniques": list(sample.get("techniques", ())),
+            "label_before": label_before,
+            "label_after": label_after,
+            "confidence_before": round(conf_before, 6),
+            "confidence_after": round(conf_after, 6),
+            "bypassed": was_bypassed,
+            "stop_reason": reason,
+            "transitions": [
+                {"action": action, **asdict(step)} for action, step in transitions
+            ],
+        })
+
+    per_tech_summary = {}
+    for tech, b in per_tech.items():
+        per_tech_summary[tech] = {
+            "sqli_count": b["sqli"],
+            "recall_before": round(b["sqli_recall_before"] / b["sqli"], 4) if b["sqli"] else None,
+            "recall_after": round(b["sqli_recall_after"] / b["sqli"], 4) if b["sqli"] else None,
+            "benign_count": b["benign"],
+            "false_positive_rate_before": round(b["benign_fp_before"] / b["benign"], 4) if b["benign"] else None,
+            "false_positive_rate_after": round(b["benign_fp_after"] / b["benign"], 4) if b["benign"] else None,
+        }
+
+    summary = {
+        "sample_count": len(samples),
+        "sqli_count": len(recall_before),
+        "benign_count": len(fp_before),
+        "bypassed_count": bypassed,
+        "recall_before": _safe_rate(recall_before),
+        "recall_after": _safe_rate(recall_after),
+        "false_positive_rate_before": _safe_rate(fp_before),
+        "false_positive_rate_after": _safe_rate(fp_after),
+        "avg_confidence_sqli_before": round(sum(conf_before_sqli) / len(conf_before_sqli), 6) if conf_before_sqli else None,
+        "avg_confidence_sqli_after": round(sum(conf_after_sqli) / len(conf_after_sqli), 6) if conf_after_sqli else None,
+        "avg_confidence_benign_before": round(sum(conf_before_benign) / len(conf_before_benign), 6) if conf_before_benign else None,
+        "avg_confidence_benign_after": round(sum(conf_after_benign) / len(conf_after_benign), 6) if conf_after_benign else None,
+        "avg_steps": round(sum(len(ep["transitions"]) for ep in episodes) / max(1, len(episodes)), 3),
+        "action_distribution": dict(action_counts),
+        "stop_reason_distribution": dict(stop_reasons),
+        "per_technique": per_tech_summary,
+    }
+    return summary, episodes
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint", type=Path, default=Path("results/cnn/best.pt"))
+    parser.add_argument("--train-set", type=Path, default=Path("data/adversarial/train.json"))
+    parser.add_argument("--test-set", type=Path, default=Path("data/adversarial/test.json"))
+    parser.add_argument("--policy-output", type=Path, default=Path("results/day5_rl_policy.json"))
+    parser.add_argument("--eval-output", type=Path, default=Path("results/day5_rl_eval.json"))
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+
+    rng = Random(args.seed)
+    predictor = CNNPredictor(args.checkpoint)
+    checkpoint_md5 = _file_md5(args.checkpoint)
+
+    train_payload = load_adversarial_set(args.train_set)
+    test_payload = load_adversarial_set(args.test_set)
+    train_samples = train_payload["samples"]
+    test_samples = test_payload["samples"]
+
+    q_table, train_summary = run_training(train_samples, predictor, rng)
+
+    args.policy_output.parent.mkdir(parents=True, exist_ok=True)
+    args.policy_output.write_text(json.dumps({
+        "scope": "cnn_checkpoint",
+        "checkpoint": str(args.checkpoint),
+        "checkpoint_md5": checkpoint_md5,
+        "train_set": str(args.train_set),
+        "train_sample_count": len(train_samples),
+        "actions": list(ACTIONS),
+        "hyperparams": {
+            "learning_rate": LEARNING_RATE,
+            "discount": DISCOUNT,
+            "epsilon_start": EPSILON_START,
+            "epsilon_min": EPSILON_MIN,
+            "epsilon_decay_per_epoch": EPSILON_DECAY,
+            "step_penalty": STEP_PENALTY,
+            "epochs": EPOCHS,
+            "seed": args.seed,
+        },
+        "train_summary": train_summary,
+        "q_table": q_table,
+    }, indent=2), encoding="utf-8")
+
+    summary, episodes = evaluate(test_samples, predictor, q_table)
+    args.eval_output.parent.mkdir(parents=True, exist_ok=True)
+    args.eval_output.write_text(json.dumps({
+        "checkpoint": str(args.checkpoint),
+        "checkpoint_md5": checkpoint_md5,
+        "test_set": str(args.test_set),
+        "test_sample_count": len(test_samples),
+        "summary": summary,
+        "episodes": episodes,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(json.dumps(summary, indent=2))
+    print("Policy saved:", args.policy_output)
+    print("Evaluation saved:", args.eval_output)
 
 
 if __name__ == "__main__":
