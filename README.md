@@ -79,6 +79,16 @@ Trong **Nhật ký chuẩn hóa phòng thủ**, chọn **Chạy mẫu đối ch�
 
 `NormalizationEnvironment` nhận `CNNPredictor.predict`, đầu vào và ngữ cảnh URL/SQLite nếu nguồn dữ liệu xác nhận. Lượt thông thường mở khi confidence ban đầu thuộc `[0.4, 0.6]`. Đọc `observation` và `stop_reason` trước khi gọi `step(action)`. Mỗi bước trả về một `Transition` gồm trạng thái, văn bản trước/sau, reward và lý do dừng. Xem [đặc tả và bàn giao Ngày 4](docs/DAY4_RESULTS.md).
 
+## Tiến độ Ngày 5
+
+Các đầu ra chức năng đến Ngày 4 đã bàn giao. Trên nhánh `tv3`, T14 đang làm. Kiểm thử với predictor giả lập đã xác nhận vòng học và việc lưu, nạp lại policy. Trên 6.032 mẫu test chuẩn, checkpoint CNN hiện tại có 0 mẫu trong vùng kích hoạt 40–60%.
+
+- **T14:** Còn thiếu policy huấn luyện với CNN thật và kết quả trên tập đánh giá độc lập.
+- **T15:** Còn thiếu bảng và biểu đồ so sánh CLCNN với CLCNN+RL.
+- **T16:** Demo hiện phát lại chuỗi chuẩn hóa cố định trên mẫu benign. Còn thiếu lượt do agent điều khiển trong Streamlit.
+
+Xem [báo cáo Ngày 5](docs/DAY5_RESULTS.md) để đối chiếu kết quả và [timeline 7 ngày](outputs/timeline-7-ngay/timeline_phan_cong_7_ngay.xlsx) để theo dõi trạng thái bàn giao.
+
 ## Cấu trúc
 
 `src/data/` xử lý dữ liệu. `src/models/` chứa mô hình. `src/evaluation/` đánh giá mô hình. `src/rl/` chứa môi trường chuẩn hóa phòng thủ. `app/` chứa demo. Dataset, checkpoint và kết quả sinh cục bộ được lưu ngoài Git.
