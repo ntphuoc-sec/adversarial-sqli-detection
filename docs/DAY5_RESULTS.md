@@ -1,6 +1,8 @@
 # Báo cáo Ngày 5 — TV3
 
-**T14 — Hoàn thành.** Đã huấn luyện Q-learning 5 action trên tập adversarial tổng hợp sinh từ `train.csv`, đánh giá trên tập độc lập sinh từ `val.csv`. Policy nạp lại được, có nhật ký action/reward, kết quả định lượng trước/sau trên Recall SQLi và cảnh báo nhầm benign, kiểm định McNemar xác nhận ý nghĩa thống kê ở cả hai chỉ số.
+> Cập nhật 10/12/2026 (TV1): chạy lại toàn bộ số liệu bằng checkpoint chung `results/cnn/best.pt` trên `main` và sửa các nhận xét theo số mới. Code của T14 giữ nguyên.
+
+**T14 — Hoàn thành.** Đã huấn luyện Q-learning 5 action trên tập adversarial tổng hợp sinh từ `train.csv`, đánh giá trên tập độc lập sinh từ `val.csv`. Policy nạp lại được, có nhật ký action/reward, kết quả định lượng trước/sau trên Recall SQLi và cảnh báo nhầm benign. Theo kiểm định McNemar, mức giảm cảnh báo nhầm có ý nghĩa thống kê, còn mức tăng Recall thì chưa.
 
 ## 1. Kết quả CNN và số lượt có thể kích hoạt
 
@@ -8,12 +10,12 @@
 
 | Tập | Tổng số mẫu | Benign trong vùng | SQLi trong vùng | SQLi bị bỏ sót |
 |---|---:|---:|---:|---:|
-| Train | 18.093 | 0 | 1 | 2 |
+| Train | 18.093 | 0 | 2 | 2 |
 | Validation | 6.031 | 1 | 0 | 2 |
 | Test chuẩn | 6.032 | 0 | 0 | 0 |
 
-- **Train** có một ca SQLi bị bỏ sót ở **44,89%**, nằm trong vùng kích hoạt. Ca bỏ sót còn lại có điểm **13,76%**.
-- **Validation** có một ca benign trong vùng kích hoạt ở **43,91%**. Hai ca SQLi bị bỏ sót có điểm **5,35%** và **8,27%**, đều dưới ngưỡng 40%.
+- **Train** có hai ca SQLi trong vùng kích hoạt: một ca bị bỏ sót ở **42,58%** và một ca được phát hiện đúng ở **55,31%**. Ca bỏ sót còn lại có điểm **2,47%**.
+- **Validation** có một ca benign trong vùng kích hoạt ở **41,80%**. Hai ca SQLi bị bỏ sót có điểm **4,74%** và **8,46%**, đều dưới ngưỡng 40%.
 - **Test chuẩn** có 3.861 mẫu benign và 2.171 mẫu SQLi. CNN dự đoán đúng cả 6.032 mẫu. Accuracy, Precision, Recall và F1 đều đạt **100% trên tập này**. Với điều kiện kích hoạt hiện tại, pipeline có agent sẽ giữ nguyên dự đoán CNN trên tập test này vì có **0 lượt** được mở.
 
 Số mẫu tự nhiên rơi vào vùng kích hoạt quá ít để huấn luyện và đánh giá policy. Vì vậy mục 3 sinh thêm tập adversarial tổng hợp từ `train.csv` (train) và `val.csv` (test), giữ nguyên `test.csv` chuẩn làm mốc CNN.
@@ -24,8 +26,8 @@ Cả hai mẫu đều tự mở lượt ở ngưỡng 40–60%. Sau một bướ
 
 | Tập | Nhãn thật | CNN trước → sau | Confidence trước → sau | Số bước | Lý do dừng cuối |
 |---|---|---|---|---|---|
-| Train | SQLi (`1`) | Benign (`0`) → Benign (`0`) | 44,8910% → 44,8910% | 1 | `skip` |
-| Validation | Benign (`0`) | Benign (`0`) → Benign (`0`) | 43,9149% → 43,9149% | 1 | `skip` |
+| Train | SQLi (`1`) | Benign (`0`) → Benign (`0`) | 42,5808% → 42,5808% | 1 | `skip` |
+| Validation | Benign (`0`) | Benign (`0`) → Benign (`0`) | 41,7972% → 41,7972% | 1 | `skip` |
 
 Hai lượt này là mốc baseline: `skip` không cải thiện recall SQLi, không giảm cảnh báo nhầm benign.
 
@@ -33,16 +35,18 @@ Hai lượt này là mốc baseline: `skip` không cải thiện recall SQLi, kh
 
 ![Nhật ký chuẩn hóa phòng thủ](images/day5_demo_result_1.png)
 
+*Ảnh chụp trước khi chạy lại nên điểm số trong ảnh khác bảng bên dưới.*
+
 Trong **Nhật ký chuẩn hóa phòng thủ**, nút **Chạy mẫu đối chứng** phát lại một chuỗi thao tác cố định trên mẫu benign có ngữ cảnh SQLite. Lượt đối chứng được chạy trực tiếp để kiểm tra giao diện và nhật ký. Điểm ban đầu của mẫu nằm ngoài vùng kích hoạt thông thường.
 
 | Thao tác | Trạng thái | Confidence trước | Confidence sau | Reward |
 |---|---|---:|---:|---:|
-| `remove_comments` | Đầu vào thay đổi | 1,1253% | 0,1017% | −0,010235 |
-| `normalize_case` | Đầu vào thay đổi | 0,1017% | 6,3811% | +0,062794 |
-| `normalize_whitespace` | Đầu vào thay đổi | 6,3811% | 9,7955% | +0,034144 |
-| `skip` | Kết thúc lượt | 9,7955% | 9,7955% | 0,000000 |
+| `remove_comments` | Đầu vào thay đổi | 0,9942% | 0,0839% | −0,009103 |
+| `normalize_case` | Đầu vào thay đổi | 0,0839% | 8,0112% | +0,079274 |
+| `normalize_whitespace` | Đầu vào thay đổi | 8,0112% | 10,2522% | +0,022410 |
+| `skip` | Kết thúc lượt | 10,2522% | 10,2522% | 0,000000 |
 
-Mẫu vẫn được CNN phân loại là benign. Điểm SQLi tăng **8,6702 điểm phần trăm**. Hai bước có reward dương trên mẫu benign, vì vậy cần theo dõi cảnh báo nhầm cùng với reward khi đánh giá policy. Lý do dừng được ghi là `skip`.
+Mẫu vẫn được CNN phân loại là benign. Điểm SQLi tăng **9,2580 điểm phần trăm**. Hai bước có reward dương trên mẫu benign, vì vậy cần theo dõi cảnh báo nhầm cùng với reward khi đánh giá policy. Lý do dừng được ghi là `skip`.
 
 Bộ đối chứng chuẩn hóa gồm **12 mẫu benign** có **0 cảnh báo nhầm trước và 0 cảnh báo nhầm sau**. Bộ kiểm thử tự động ghi nhận **10/10 bài đạt** sau khi bổ sung policy học với CNN thật.
 
@@ -59,29 +63,29 @@ Phương pháp: hill-climbing obfuscation (chèn comment, đổi case từ khóa
 
 | Tập | Nguồn | Số mẫu | Benign | SQLi | Success rate benign / SQLi |
 |---|---|---:|---:|---:|---|
-| Train | `train.csv` | 300 | 150 | 150 | 74,63% / 81,97% |
-| Test | `val.csv` | 300 | 150 | 150 | 72,46% / 82,42% |
+| Train | `train.csv` | 300 | 150 | 150 | 67,87% / 86,21% |
+| Test | `val.csv` | 300 | 150 | 150 | 60,48% / 83,33% |
 
 ### 3.2. Cấu hình agent
 
 - Thuật toán: Q-learning dạng bảng, ε-greedy.
 - Action: 5 (`url_decode`, `remove_comments`, `normalize_case`, `normalize_whitespace`, `skip`), khớp `NORMALIZATION_ACTIONS` + `skip`.
-- State: `(nhãn CNN, 5 bin confidence trong [0,4 – 0,6], số action còn lại, obfuscation class chính)` — obfuscation class gộp 4 kiểu theo ưu tiên `comment > url > whitespace > case > clean` để giữ state space ~250 phần tử.
+- State: `(nhãn CNN, 5 bin confidence trong [0,4 – 0,6], số action còn lại, obfuscation class chính)` — obfuscation class gộp 4 kiểu theo ưu tiên `comment > url > whitespace > case > clean` để giữ state space nhỏ.
 - Reward: `correct_after − correct_before − 0,01·[action ≠ skip] + 0,5·Δconfidence` khi mẫu còn sai nhưng confidence tiến về phía đúng (dense shaping).
 - Siêu tham số: α = 0,3, γ = 0,9, ε từ 0,3 giảm còn 0,05 theo epoch, 60 epoch.
-- Train: 18.000 episode (60 × 300 mẫu), ~250 state, ~72 lượt thăm/state.
+- Train: 18.000 episode (60 × 300 mẫu), 63 state.
 
 ### 3.3. Kết quả tổng trên tập test độc lập (N = 300)
 
 | Chỉ số | Trước RL | Sau RL | Δ |
 |---|---:|---:|---:|
-| Recall SQLi (N=150) | 28,67% | **34,00%** | **+5,33 đ%** |
-| False positive benign (N=150) | 33,33% | **12,00%** | **−21,33 đ%** |
-| Avg confidence SQLi | 47,01% | **50,24%** | +3,23 đ% |
-| Avg confidence benign | 47,86% | **37,23%** | −10,63 đ% |
-| Episode có action (không thuần skip) | — | 101/300 | 33,7% |
+| Recall SQLi (N=150) | 22,00% | **24,67%** | **+2,67 đ%** |
+| False positive benign (N=150) | 32,67% | **22,00%** | **−10,67 đ%** |
+| Avg confidence SQLi | 46,31% | **47,82%** | +1,51 đ% |
+| Avg confidence benign | 47,85% | **38,22%** | −9,63 đ% |
+| Episode có action (không thuần skip) | — | 119/300 | 39,7% |
 
-Hai chiều đều cải thiện: recall SQLi tăng, cảnh báo nhầm benign giảm mạnh. Đây là mục tiêu phòng thủ — không đánh đổi benign để lấy SQLi.
+Cả hai chỉ số đều tốt hơn, nhưng mức tăng Recall nhỏ (4 mẫu).
 
 ### 3.4. Ý nghĩa thống kê (McNemar test, paired)
 
@@ -89,25 +93,25 @@ McNemar dùng vì mỗi mẫu test sinh hai quan sát phụ thuộc (trước/sa
 
 | Test | b (sửa đúng) | c (làm hỏng) | χ² | p-value |
 |---|---:|---:|---:|---:|
-| Recall SQLi | 9 | 1 | 4,900 | **0,0269** |
-| FPR benign | 32 | **0** | 30,031 | **< 0,0001** |
+| Recall SQLi | 4 | 0 | 2,250 | 0,134 |
+| FPR benign | 17 | 1 | 12,500 | **0,0004** |
 
-- **Recall tăng có ý nghĩa ở α = 0,05.** Tỷ lệ sửa/hỏng = 9:1 — agent thêm được 9 mẫu SQLi mới, chỉ làm hỏng 1 mẫu đã đúng.
-- **FPR giảm có ý nghĩa ở α < 0,0001.** Agent **không** đẩy bất kỳ mẫu benign nào từ đúng sang nhầm — tính chất an toàn tuyệt đối của policy.
-- Giá trị `p < 0,0001` là cận trên; `math.erfc` underflow ở χ² > ~30, giá trị thật nhỏ hơn nữa.
+- **Mức tăng Recall chưa có ý nghĩa** ở α = 0,05: chỉ 4 mẫu được sửa đúng, không mẫu nào bị làm hỏng.
+- **FPR giảm có ý nghĩa** (p = 0,0004): 17 mẫu benign được sửa đúng, 1 mẫu bị làm hỏng.
 
 ### 3.5. Phân tích theo kiểu obfuscation
 
 | Technique | N SQLi | Recall trước | Recall sau | Δ Recall | N benign | FPR trước | FPR sau |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `insert_comment` | 127 | 26,77% | 28,35% | +1,58 đ% | 150 | 33,33% | 12,00% |
-| `add_whitespace` | 120 | 26,67% | 30,83% | +4,16 đ% | 138 | 31,88% | 13,04% |
-| `percent_encode` | 146 | 26,71% | 32,88% | +6,17 đ% | 64 | 28,12% | 28,12% |
-| `randomize_case` | 45 | 33,33% | 33,33% | 0 | 1 | 0% | 0% |
+| `insert_comment` | 133 | 20,30% | 20,30% | 0 | 149 | 32,89% | 22,15% |
+| `add_whitespace` | 127 | 22,83% | 24,41% | +1,58 đ% | 146 | 32,88% | 21,92% |
+| `percent_encode` | 142 | 19,01% | 21,83% | +2,82 đ% | 56 | 23,21% | 23,21% |
+| `randomize_case` | 39 | 33,33% | 35,90% | +2,57 đ% | 1 | 0% | 0% |
 
-- Cải thiện rõ nhất ở `percent_encode` (+6,17 đ%) — action `url_decode` phục hồi đúng tín hiệu URL-encode.
-- `percent_encode` không giảm FPR vì agent hiếm khi chọn `url_decode` trên benign (13 lần trên toàn bộ 300 episode) — action được dành cho SQLi.
-- `randomize_case` không cải thiện: chỉ 1 mẫu benign trong tập, action `normalize_case` không được chọn do Q-value âm. Cần thêm mẫu để đánh giá riêng technique này.
+- Một mẫu thường có nhiều kiểu biến đổi cùng lúc, nên các nhóm chồng lên nhau và không tách được tác dụng riêng của từng kiểu.
+- `url_decode` chỉ được chọn 4 lần, đều trên mẫu SQLi, và cả 4 mẫu từ bỏ sót thành phát hiện đúng.
+- `percent_encode` không giảm FPR; agent không chọn `url_decode` trên mẫu benign nào.
+- `normalize_case` không được chọn lần nào khi đánh giá.
 
 ### 3.6. Baseline so sánh (bàn giao T15)
 
@@ -115,9 +119,11 @@ Trên cùng tập adversarial test (N = 300):
 
 | Phương án | Recall SQLi | FPR benign | Avg steps | Action distribution |
 |---|---:|---:|---:|---|
-| CNN gốc (không chuẩn hóa) | 28,67% | 33,33% | 0 | — |
-| CNN + skip (baseline cố định) | 28,67% | 33,33% | 1,000 | skip 100% |
-| **CNN + agent RL** | **34,00%** | **12,00%** | 1,337 | remove_comments 88, url_decode 13, skip 300 |
+| CNN gốc (không chuẩn hóa) | 22,00% | 32,67% | 0 | — |
+| CNN + skip (baseline cố định) | 22,00% | 32,67% | 1,000 | skip 100% |
+| **CNN + agent RL** | **24,67%** | **22,00%** | 1,397 | remove_comments 98, normalize_whitespace 17, url_decode 4, skip 300 |
+
+Chuỗi chuẩn hóa cố định 4 thao tác đạt Recall 34,00% và FPR 8,67% trên cùng tập, tốt hơn agent hiện tại (xem [DAY5_TV1.md](DAY5_TV1.md)).
 
 Trên **test chuẩn** (`data/processed/test.csv`): cả ba phương án cho kết quả **giống hệt** (accuracy 100%, 0 episode mở) vì điều kiện kích hoạt [0,4 – 0,6] không kích hoạt trên mẫu tự tin. Đây là tính chất mong muốn: pipeline không can thiệp khi CNN đã chắc chắn đúng.
 
@@ -130,12 +136,12 @@ Trên **test chuẩn** (`data/processed/test.csv`): cả ba phương án cho k�
 
 ### 3.8. Nghịch lý off-distribution
 
-FPR giảm mạnh (21 đ%) trong khi recall chỉ tăng 5 đ% không phải lỗi cân bằng. Benign bị obfuscate chủ yếu bằng **nhiễu bề mặt** (comment, whitespace) — chuẩn hóa xóa nhiễu, CNN tự tin hơn vào benign. SQLi bị obfuscate trên chính **pattern** — CNN đã học "có comment là SQLi", chuẩn hóa xóa comment làm mất một phần tín hiệu (off-distribution shift). Để cải thiện recall SQLi cần **adversarial training** (T17), không phải normalization.
+FPR giảm 10,67 đ% trong khi Recall chỉ tăng 2,67 đ%. Giải thích khả dĩ, chưa kiểm chứng: Benign bị obfuscate chủ yếu bằng **nhiễu bề mặt** (comment, whitespace) — chuẩn hóa xóa nhiễu, CNN tự tin hơn vào benign. SQLi bị obfuscate trên chính **pattern** — CNN đã học "có comment là SQLi", chuẩn hóa xóa comment làm mất một phần tín hiệu (off-distribution shift). Chuỗi cố định vẫn nâng Recall lên 34,00%, nên chuẩn hóa còn dư địa mà agent chưa khai thác; phần còn lại có thể thử **adversarial training** (T17).
 
 ## 4. Bàn giao T15 và T16
 
 1. **T15 — phối hợp TV1.** Bảng 3.6 là số liệu so sánh CNN gốc / CNN + skip / CNN + agent trên tập adversarial test. Kèm 3.4 (McNemar) làm kiểm định ý nghĩa. Kết quả trên test chuẩn hiện là mốc CNN với điều kiện kích hoạt hiện tại (0 lượt mở → 3 phương án giống hệt).
-2. **T16 — phối hợp TV4.** Dùng ảnh demo mục 2 và bảng 3.3 / 3.6 để tích hợp luồng hiển thị action log RL vào UI. Có thể dùng một episode mẫu từ `results/day5_rl_eval.json` (ví dụ mẫu `1-017` có `remove_comments`) làm ca demo agent thật.
+2. **T16 — phối hợp TV4.** Dùng ảnh demo mục 2 và bảng 3.3 / 3.6 để tích hợp luồng hiển thị action log RL vào UI. Có thể dùng một episode mẫu từ `results/day5_rl_eval.json` (ví dụ mẫu `1-041`: `url_decode` rồi `skip`, điểm SQLi từ 40,74% lên 99,999%) làm ca demo agent thật.
 
 ## 5. Cách chạy lại
 
@@ -152,3 +158,4 @@ python -m src.rl.build_adversarial_set
 python -m src.rl.train_policy
 python -m src.rl.significance_test
 python -m streamlit run app/cnn_demo.py --server.address 127.0.0.1 --browser.gatherUsageStats false
+```

@@ -38,7 +38,7 @@ Trên test chuẩn (6.032 mẫu), CNN đạt 100% và không mẫu nào rơi và
 - Tập sinh từ `val.csv`, đã dùng để chọn checkpoint CNN.
 - Ngữ cảnh URL/SQLite được gán sẵn khi sinh mẫu.
 - Kết quả RL nhạy với checkpoint: một bản CNN tự huấn luyện lại cho Recall 28,67% → 34,00% và báo nhầm 33,33% → 12,00% trên tập sinh theo bản đó.
-- Số liệu trong `DAY5_RESULTS.md` được tạo bằng checkpoint khác và cần TV3 chạy lại.
+- `DAY5_RESULTS.md` đã được cập nhật theo checkpoint chung nên số CNN gốc và agent RL khớp với bảng trên.
 
 ## Chạy lại
 
