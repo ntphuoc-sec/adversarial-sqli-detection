@@ -1,7 +1,7 @@
 """Train a tabular Q-learning policy for defensive normalization (T14).
 
-Uses the real CNNPredictor checkpoint and the synthetic adversarial sets
-built by build_adversarial_set.py (train.json / test.json). The reward used
+Uses the real CNNPredictor checkpoint and previously prepared labeled datasets
+for offline evaluation (train.json / test.json). The reward used
 for learning is shaped from the sample's true label (was the CNN right
 before vs after the action), not the environment's raw confidence-delta
 reward, because the raw reward does not know the ground truth and would
@@ -19,6 +19,24 @@ from random import Random
 from src.models.predict_cnn import CNNPredictor
 from src.rl.environment import ACTIONS, NormalizationEnvironment
 
+import re
+
+_COMMENT_RE = re.compile(r"--|/\*")
+_URL_ENC_RE = re.compile(r"%[0-9a-fA-F]{2}")
+_WS_RE = re.compile(r"\s\s|\t")
+_CASE_RE = re.compile(r"\b(?:[A-Z]{2,}[a-z]|[a-z]+[A-Z])[A-Za-z]*\b")  # keyword bị mix case
+
+def _technique_flags(payload: str) -> str:
+    """Obfuscation class chính. Ưu tiên: comment > url > whitespace > case."""
+    if _COMMENT_RE.search(payload):
+        return "cmt"
+    if _URL_ENC_RE.search(payload):
+        return "url"
+    if _WS_RE.search(payload):
+        return "ws"
+    if _CASE_RE.search(payload):
+        return "case"
+    return "clean"
 
 LEARNING_RATE = 0.3
 DISCOUNT = 0.9
@@ -29,15 +47,13 @@ STEP_PENALTY = 0.01
 EPOCHS = 60
 
 
-def state_key(observation) -> str:
-    confidence_bin = min(19, max(0, int(observation.sqli_confidence * 20)))
-    return f"{observation.label}:{confidence_bin}:{observation.remaining_actions}"
+def state_key(observation, flags: str) -> str:
+    confidence_bin = min(4, max(0, int((observation.sqli_confidence - 0.4) * 25)))
+    return f"{observation.label}:{confidence_bin}:{observation.remaining_actions}:{flags}"
 
 
-def greedy_action(q_table: dict, observation) -> str:
-    """Greedy action, fallback về `skip` cho state chưa thăm để policy non
-    không bắn normalization bừa trước khi học được gì."""
-    values = q_table.get(state_key(observation))
+def greedy_action(q_table: dict, observation, flags: str) -> str:
+    values = q_table.get(state_key(observation, flags))
     if not values:
         return "skip"
     return max(ACTIONS, key=lambda action: values.get(action, 0.0))
@@ -47,15 +63,15 @@ def epsilon_at(epoch: int) -> float:
     return max(EPSILON_MIN, EPSILON_START * (EPSILON_DECAY ** epoch))
 
 
-def train_episode(environment, true_label, q_table, rng, epsilon, stats):
+def train_episode(environment, true_label, q_table, rng, epsilon, stats, flags):
     while environment.stop_reason is None:
         observation = environment.observation
-        state = state_key(observation)
-
+        state = state_key(observation, flags)
         if rng.random() < epsilon:
             action = rng.choice(ACTIONS)
         else:
-            action = greedy_action(q_table, observation)
+            action = greedy_action(q_table, observation, flags)
+
 
         step = environment.step(action)
         stats["actions"][action] += 1
@@ -63,13 +79,22 @@ def train_episode(environment, true_label, q_table, rng, epsilon, stats):
         correct_before = int(step.before.label == true_label)
         correct_after = int(step.after.label == true_label)
         reward = correct_after - correct_before
+
+        # Partial credit: đang sai nhưng confidence tiến về phía đúng.
+        # Chỉ thưởng khi action thực sự làm thay đổi input (tránh reward action rỗng).
+        if action != "skip" and step.status == "changed":
+            if true_label == 1 and correct_before == 0 and correct_after == 0:
+                reward += (step.after.sqli_confidence - step.before.sqli_confidence) * 0.5
+            elif true_label == 0 and correct_before == 1 and correct_after == 1:
+                reward += (step.before.sqli_confidence - step.after.sqli_confidence) * 0.5
+
         if action != "skip":
             reward -= STEP_PENALTY
         stats["total_reward"] += reward
 
         future_value = 0.0
         if step.stop_reason is None:
-            next_values = q_table.get(state_key(step.after), {})
+            next_values = q_table.get(state_key(step.after, flags), {})
             future_value = max((next_values.get(a, 0.0) for a in ACTIONS), default=0.0)
 
         values = q_table.setdefault(state, {})
@@ -80,11 +105,11 @@ def train_episode(environment, true_label, q_table, rng, epsilon, stats):
             stats["stop_reasons"][step.stop_reason] += 1
 
 
-def _greedy_episode(environment, q_table):
+def _greedy_episode(environment, q_table, flags):
     """Roll out greedy policy, track (action, step) để có action name."""
     transitions = []
     while environment.stop_reason is None:
-        action = greedy_action(q_table, environment.observation)
+        action = greedy_action(q_table, environment.observation, flags)
         step = environment.step(action)
         transitions.append((action, step))
     return transitions
@@ -125,8 +150,8 @@ def run_training(samples, predictor, rng) -> tuple[dict, dict]:
             if env.stop_reason is not None:
                 skipped_out_of_band += 1
                 continue
-            train_episode(env, sample["true_label"], q_table, rng, epsilon, stats)
-            episodes_trained += 1
+            flags = _technique_flags(sample["payload"])
+            train_episode(env, sample["true_label"], q_table, rng, epsilon, stats, flags)
 
     train_summary = {
         "epochs": EPOCHS,
@@ -174,7 +199,8 @@ def evaluate(samples, predictor, q_table):
             transitions, reason = [], env.stop_reason
             bypassed += 1
         else:
-            transitions = _greedy_episode(env, q_table)
+            flags = _technique_flags(sample["payload"])
+            transitions = _greedy_episode(env, q_table, flags)
             reason = env.stop_reason
         label_after = env.observation.label
         conf_after = env.observation.sqli_confidence
@@ -195,7 +221,7 @@ def evaluate(samples, predictor, q_table):
             conf_before_benign.append(conf_before)
             conf_after_benign.append(conf_after)
 
-        for tech in sample.get("techniques", ()):
+        for tech in set(sample.get("techniques", ())):
             bucket = per_tech[tech]
             if true_label == 1:
                 bucket["sqli"] += 1
