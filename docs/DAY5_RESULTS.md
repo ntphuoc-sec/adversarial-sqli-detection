@@ -35,8 +35,6 @@ Hai lượt này là mốc baseline: `skip` không cải thiện recall SQLi, kh
 
 ![Nhật ký chuẩn hóa phòng thủ](images/day5_demo_result_1.png)
 
-*Ảnh chụp trước khi chạy lại nên điểm số trong ảnh khác bảng bên dưới.*
-
 Trong **Nhật ký chuẩn hóa phòng thủ**, nút **Chạy mẫu đối chứng** phát lại một chuỗi thao tác cố định trên mẫu benign có ngữ cảnh SQLite. Lượt đối chứng được chạy trực tiếp để kiểm tra giao diện và nhật ký. Điểm ban đầu của mẫu nằm ngoài vùng kích hoạt thông thường.
 
 | Thao tác | Trạng thái | Confidence trước | Confidence sau | Reward |
