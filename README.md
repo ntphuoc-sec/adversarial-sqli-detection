@@ -69,6 +69,8 @@ Trong demo, chọn **Kiểm tra hai mẫu có nhãn từ tập test** để xem 
 
 ## Môi trường RL và demo Ngày 4
 
+Để bắt đầu Ngày 5 từ bản clone mới, dùng checkpoint CNN có sẵn tại `results/cnn/best.pt` và tái tạo ba tập chuẩn theo [hướng dẫn dữ liệu](data/DATASET.md). Xem [bàn giao Ngày 4](docs/DAY4_RESULTS.md#bàn-giao-cho-ngày-5) để biết các báo cáo đã có và phần dữ liệu còn thiếu cho T14.
+
 ```powershell
 .\.venv\Scripts\python -m src.evaluation.evaluate_confidence
 .\.venv\Scripts\python -m unittest discover -s tests -v
@@ -81,4 +83,4 @@ Trong **Nhật ký chuẩn hóa phòng thủ**, chọn **Chạy mẫu đối ch�
 
 ## Cấu trúc
 
-`src/data/` xử lý dữ liệu. `src/models/` chứa mô hình. `src/evaluation/` đánh giá mô hình. `src/rl/` chứa môi trường chuẩn hóa phòng thủ. `app/` chứa demo. Dataset, checkpoint và kết quả sinh cục bộ được lưu ngoài Git.
+`src/data/` xử lý dữ liệu. `src/models/` chứa mô hình. `src/evaluation/` đánh giá mô hình. `src/rl/` chứa môi trường chuẩn hóa phòng thủ. `app/` chứa demo. Git lưu checkpoint CNN dùng chung và các báo cáo bàn giao trong `results/day4/`. Các CSV được tái tạo từ nguồn đã ghim.

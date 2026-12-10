@@ -59,3 +59,32 @@ Mẫu đối chứng giữ nhãn dự đoán **Benign**, trong khi confidence SQ
 ```
 
 Báo cáo chi tiết nằm ở `results/day4_confidence.json`. Cả 10 bài kiểm thử tự động đều đạt. Streamlit AppTest đã kiểm tra form nhập, nút hiển thị hai mẫu có nhãn và nhật ký bốn thao tác. Việc huấn luyện agent và so sánh Recall thuộc Ngày 5.
+
+## Bàn giao cho Ngày 5
+
+Clone `main`, cài môi trường và [tái tạo ba CSV chuẩn](../data/DATASET.md#tái-tạo-dữ-liệu-từ-bản-clone-mới). Checkpoint [`results/cnn/best.pt`](../results/cnn/best.pt) là bản dùng cho báo cáo Ngày 4. Giữ cố định checkpoint khi so sánh CNN gốc, CNN với chuỗi chuẩn hóa cố định và CNN với policy. Các báo cáo có sẵn trong [`results/day4/`](../results/day4/).
+
+| Tập CNN | Số mẫu | Benign trong vùng 40–60% | SQLi trong vùng 40–60% | SQLi bị bỏ sót |
+|---|---:|---:|---:|---:|
+| Train | 18.093 | 0 | 2 | 2 |
+| Validation | 6.031 | 1 | 0 | 2 |
+| Test chuẩn | 6.032 | 0 | 0 | 0 |
+
+`in_band_cases` liệt kê ba ca để kiểm tra luồng kích hoạt. Số bản ghi bắt đầu từ 1 và bỏ qua dòng tiêu đề. Tập validation đã được dùng để chọn checkpoint CNN. Tập test chuẩn dùng để báo cáo mốc CNN. Báo cáo `split_audit.json` ghi nhận 0 chuỗi gốc trùng giữa các tập, nhưng vẫn có đầu vào CNN trùng nhau sau mã hóa hoặc cắt ngắn.
+
+### Dữ liệu còn thiếu cho T14
+
+T14 cần hai tập dữ liệu offline có nhãn (huấn luyện policy và đánh giá độc lập), với đủ mẫu benign và SQLi thực sự mở lượt ở ngưỡng 40–60%. TV1/TV2 cần bàn giao nhãn đã xác minh, nguồn hoặc nhóm nguồn, và ngữ cảnh URL/SQLite nếu nguồn xác nhận. Có thể dùng cấu trúc CSV `payload,label,source_id,url_encoded,sqlite_text`, với `label` là 0 hoặc 1 và hai cờ ngữ cảnh là 0 hoặc 1. Chia theo nhóm nguồn trước khi huấn luyện, kiểm tra trùng cả chuỗi gốc lẫn đầu vào CNN, rồi ghi số mẫu kích hoạt và số SQLi bị bỏ sót theo từng tập. Giữ các mẫu ngoài vùng để đo hiệu quả toàn luồng.
+
+Với dữ liệu hiện tại, bảng số liệu đủ để kiểm tra ghép nối và báo cáo mốc. Chưa có dữ liệu phù hợp để kết luận về Recall hoặc cảnh báo nhầm của policy trên tập đánh giá độc lập. Bộ `benign_controls.json` gồm 12 mẫu đối chứng có ngữ cảnh, dùng cho kiểm tra chuẩn hóa.
+
+### Tạo lại báo cáo bàn giao
+
+```powershell
+foreach ($split in 'train', 'val', 'test') {
+    .\.venv\Scripts\python -m src.evaluation.evaluate_confidence --test "data/processed/$split.csv" --output "results/day4/confidence_$split.json"
+}
+.\.venv\Scripts\python -m src.data.audit_splits --output results/day4/split_audit.json
+.\.venv\Scripts\python -m src.evaluation.check_normalization --output results/day4/benign_controls.json
+.\.venv\Scripts\python -m src.evaluation.evaluate_cnn --output results/day4/cnn_test_metrics.json
+```

@@ -1,0 +1,40 @@
+{
+  "max_length": 200,
+  "splits": {
+    "train": {
+      "rows": 18093,
+      "benign": 11582,
+      "sqli": 6511,
+      "blank_payloads": 0,
+      "duplicate_rows": 0
+    },
+    "val": {
+      "rows": 6031,
+      "benign": 3861,
+      "sqli": 2170,
+      "blank_payloads": 0,
+      "duplicate_rows": 0
+    },
+    "test": {
+      "rows": 6032,
+      "benign": 3861,
+      "sqli": 2171,
+      "blank_payloads": 0,
+      "duplicate_rows": 0
+    }
+  },
+  "overlap": {
+    "train/val": {
+      "exact_payloads": 0,
+      "model_inputs": 23
+    },
+    "train/test": {
+      "exact_payloads": 0,
+      "model_inputs": 32
+    },
+    "val/test": {
+      "exact_payloads": 0,
+      "model_inputs": 10
+    }
+  }
+}

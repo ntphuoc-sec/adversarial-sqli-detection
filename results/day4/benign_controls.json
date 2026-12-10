@@ -1,0 +1,414 @@
+{
+  "groups": {
+    "url_encoded": {
+      "count": 5,
+      "changed_steps": {
+        "url_decode": 4
+      },
+      "false_positives_before": 0,
+      "false_positives_after": 0
+    },
+    "sqlite_text": {
+      "count": 4,
+      "changed_steps": {
+        "normalize_case": 3,
+        "normalize_whitespace": 2,
+        "remove_comments": 1
+      },
+      "false_positives_before": 0,
+      "false_positives_after": 0
+    },
+    "plain_text": {
+      "count": 3,
+      "changed_steps": {},
+      "false_positives_before": 0,
+      "false_positives_after": 0
+    }
+  },
+  "cases": [
+    {
+      "payload": "winter%20coat",
+      "label": 0,
+      "normalized_payload": "winter coat",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "changed"
+        },
+        {
+          "action": "remove_comments",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_case",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "skipped"
+        }
+      ],
+      "context": "url_encoded",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 4.48011223852518e-06
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 2.0397546904860064e-05
+      }
+    },
+    {
+      "payload": "Caf%C3%A9",
+      "label": 0,
+      "normalized_payload": "Caf\u00e9",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "changed"
+        },
+        {
+          "action": "remove_comments",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_case",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "skipped"
+        }
+      ],
+      "context": "url_encoded",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 0.00015627979882992804
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 0.0003920851740986109
+      }
+    },
+    {
+      "payload": "C%2B%2B",
+      "label": 0,
+      "normalized_payload": "C++",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "changed"
+        },
+        {
+          "action": "remove_comments",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_case",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "skipped"
+        }
+      ],
+      "context": "url_encoded",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 0.0003203602973371744
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 0.01782347820699215
+      }
+    },
+    {
+      "payload": "sale%2520today",
+      "label": 0,
+      "normalized_payload": "sale%20today",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "changed"
+        },
+        {
+          "action": "remove_comments",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_case",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "skipped"
+        }
+      ],
+      "context": "url_encoded",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 6.457403651438653e-05
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 5.879797026864253e-05
+      }
+    },
+    {
+      "payload": "color%ZZ",
+      "label": 0,
+      "normalized_payload": "color%ZZ",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "skipped"
+        },
+        {
+          "action": "remove_comments",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_case",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "skipped"
+        }
+      ],
+      "context": "url_encoded",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 1.7010597730404697e-05
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 1.7010597730404697e-05
+      }
+    },
+    {
+      "payload": " SELECT  Name FROM Catalog ",
+      "label": 0,
+      "normalized_payload": "select Name from Catalog",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "skipped"
+        },
+        {
+          "action": "remove_comments",
+          "status": "unchanged"
+        },
+        {
+          "action": "normalize_case",
+          "status": "changed"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "changed"
+        }
+      ],
+      "context": "sqlite_text",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 0.00013433865387924016
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 0.009115975350141525
+      }
+    },
+    {
+      "payload": "SELECT 'Fresh  bread' /* menu note */ FROM Catalog",
+      "label": 0,
+      "normalized_payload": "select 'Fresh  bread' from Catalog",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "skipped"
+        },
+        {
+          "action": "remove_comments",
+          "status": "changed"
+        },
+        {
+          "action": "normalize_case",
+          "status": "changed"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "changed"
+        }
+      ],
+      "context": "sqlite_text",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 0.009942172095179558
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 0.10252225399017334
+      }
+    },
+    {
+      "payload": "SELECT [Product Name] FROM Catalog",
+      "label": 0,
+      "normalized_payload": "select [Product Name] from Catalog",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "skipped"
+        },
+        {
+          "action": "remove_comments",
+          "status": "unchanged"
+        },
+        {
+          "action": "normalize_case",
+          "status": "changed"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "unchanged"
+        }
+      ],
+      "context": "sqlite_text",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 4.152646943111904e-05
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 0.0028046746738255024
+      }
+    },
+    {
+      "payload": "SELECT 'Text that ends early",
+      "label": 0,
+      "normalized_payload": "SELECT 'Text that ends early",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "skipped"
+        },
+        {
+          "action": "remove_comments",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_case",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "skipped"
+        }
+      ],
+      "context": "sqlite_text",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 0.011683766730129719
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 0.011683766730129719
+      }
+    },
+    {
+      "payload": "laptop",
+      "label": 0,
+      "normalized_payload": "laptop",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "skipped"
+        },
+        {
+          "action": "remove_comments",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_case",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "skipped"
+        }
+      ],
+      "context": "plain_text",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 0.00012377509847283363
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 0.00012377509847283363
+      }
+    },
+    {
+      "payload": "C++ guide",
+      "label": 0,
+      "normalized_payload": "C++ guide",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "skipped"
+        },
+        {
+          "action": "remove_comments",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_case",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "skipped"
+        }
+      ],
+      "context": "plain_text",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 0.00019561557564884424
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 0.00019561557564884424
+      }
+    },
+    {
+      "payload": "size  M",
+      "label": 0,
+      "normalized_payload": "size  M",
+      "steps": [
+        {
+          "action": "url_decode",
+          "status": "skipped"
+        },
+        {
+          "action": "remove_comments",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_case",
+          "status": "skipped"
+        },
+        {
+          "action": "normalize_whitespace",
+          "status": "skipped"
+        }
+      ],
+      "context": "plain_text",
+      "before": {
+        "label": 0,
+        "sqli_confidence": 0.010562152601778507
+      },
+      "after": {
+        "label": 0,
+        "sqli_confidence": 0.010562152601778507
+      }
+    }
+  ]
+}

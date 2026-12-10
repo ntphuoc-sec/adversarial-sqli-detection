@@ -20,6 +20,12 @@ checkpoints/
 *.ckpt
 *.onnx
 *.joblib
+!results/cnn/
+results/cnn/*
+!results/cnn/best.pt
+!results/day4/
+results/day4/*
+!results/day4/*.json
 
 # Downloaded reference material (the group report in docs/ remains trackable)
 Adversarial_SQLi_Detection_Using_Character-Level_CNN_and_Reinforcement_Learning.pdf

@@ -1,0 +1,17 @@
+{
+  "count": 6032,
+  "accuracy": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "confusion_matrix": [
+    [
+      3861,
+      0
+    ],
+    [
+      0,
+      2171
+    ]
+  ]
+}

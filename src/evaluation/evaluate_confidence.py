@@ -47,6 +47,7 @@ def audit_confidence(frame, predict) -> dict:
         "uncertainty_band": UNCERTAINTY_BAND,
         "distribution": distribution,
         "demo_cases": examples,
+        "in_band_cases": [case for case in cases if is_uncertain(case["sqli_confidence"])],
         "false_negatives": [case for case in cases if case["true_label"] == 1 and case["label"] == 0],
     }
 
