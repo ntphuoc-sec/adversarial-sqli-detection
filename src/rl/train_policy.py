@@ -1,7 +1,7 @@
 """Train a tabular Q-learning policy for defensive normalization (T14).
 
-Uses the real CNNPredictor checkpoint and previously prepared labeled datasets
-for offline evaluation (train.json / test.json). The reward used
+Uses the real CNNPredictor checkpoint and the synthetic adversarial sets
+built by build_adversarial_set.py (train.json / test.json). The reward used
 for learning is shaped from the sample's true label (was the CNN right
 before vs after the action), not the environment's raw confidence-delta
 reward, because the raw reward does not know the ground truth and would
@@ -71,7 +71,7 @@ def train_episode(environment, true_label, q_table, rng, epsilon, stats, flags):
             action = rng.choice(ACTIONS)
         else:
             action = greedy_action(q_table, observation, flags)
-
+        
 
         step = environment.step(action)
         stats["actions"][action] += 1

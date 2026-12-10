@@ -95,7 +95,7 @@ def _percent_encode(text: str) -> str:
 
 
 def _search_band_confidence(
-    payload: str, predict, rng: Random, max_steps: int = MAX_SEARCH_STEPS,
+    payload: str, predict, rng: Random, max_search_steps: int = MAX_SEARCH_STEPS,
 ) -> Optional[tuple[str, float, float, tuple[str, ...], bool]]:
     """Hill-climb toward confidence 0.5. Returns None if the budget runs out."""
     current_text = payload
@@ -104,7 +104,7 @@ def _search_band_confidence(
     encoded = False
     history: list[str] = []
 
-    for _ in range(max_steps):
+    for _ in range(max_search_steps):
         if is_uncertain(current_conf):
             return current_text, original_conf, current_conf, tuple(history), encoded
 
