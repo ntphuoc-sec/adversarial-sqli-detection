@@ -11,6 +11,8 @@ _KEYWORDS = {
     "and", "case", "else", "end", "from", "group", "having", "in", "is", "join",
     "not", "null", "on", "or", "select", "then", "union", "when", "where",
 }
+# Regex giữ private. Module khác muốn dùng tokenizer thì gọi `tokenize_sqlite`
+# hoặc `is_sqlite_keyword` ở dưới, không import _SQLITE_TOKEN / _KEYWORDS.
 _SQLITE_TOKEN = re.compile(
     r"(?P<quoted>'(?:''|[^'])*'|\"(?:\"\"|[^\"])*\"|`(?:``|[^`])*`|\[[^\]]*\])"
     r"|(?P<comment>--[^\n]*|/\*[\s\S]*?\*/)"
@@ -20,6 +22,21 @@ _SQLITE_TOKEN = re.compile(
     r"|(?P<other>[\s\S])"
 )
 NORMALIZATION_ACTIONS = ("url_decode", "remove_comments", "normalize_case", "normalize_whitespace")
+
+
+def tokenize_sqlite(text: str) -> list[tuple[str, str]]:
+    """Public tokenizer for SQLite-flavoured input.
+
+    Trả về list (kind, text), kind ∈ {quoted, comment, unclosed, word, space, other}.
+    Dùng hàm này thay vì copy regex để khi tokenizer mở rộng (thêm kiểu quote,
+    thêm kiểu comment...) thì mọi consumer hưởng cùng thay đổi.
+    """
+    return [(match.lastgroup, match.group()) for match in _SQLITE_TOKEN.finditer(text)]
+
+
+def is_sqlite_keyword(word: str) -> bool:
+    """Public predicate. Danh sách keyword vẫn nằm trong module này."""
+    return word.lower() in _KEYWORDS
 
 
 @dataclass(frozen=True)
@@ -71,13 +88,13 @@ def normalize_action(
         if url_encoded:
             candidate = _decode_url(payload)
     elif sqlite_text:
-        tokens = [(match.lastgroup, match.group()) for match in _SQLITE_TOKEN.finditer(payload)]
+        tokens = tokenize_sqlite(payload)
         if all(kind != "unclosed" for kind, _ in tokens):
             if action == "remove_comments":
                 candidate = "".join(" " if kind == "comment" else text for kind, text in tokens)
             elif action == "normalize_case":
                 candidate = "".join(
-                    text.lower() if kind == "word" and text.lower() in _KEYWORDS else text
+                    text.lower() if kind == "word" and is_sqlite_keyword(text) else text
                     for kind, text in tokens
                 )
             else:
