@@ -11,6 +11,7 @@ happily reward raising SQLi confidence on a benign sample.
 import argparse
 import hashlib
 import json
+import re
 from collections import Counter, defaultdict
 from dataclasses import asdict
 from pathlib import Path
@@ -19,15 +20,30 @@ from random import Random
 from src.models.predict_cnn import CNNPredictor
 from src.rl.environment import ACTIONS, NormalizationEnvironment
 
-import re
 
+LEARNING_RATE = 0.3
+DISCOUNT = 0.9
+EPSILON_START = 0.3
+EPSILON_MIN = 0.05
+EPSILON_DECAY = 0.95  # per epoch
+STEP_PENALTY = 0.01
+EPOCHS = 60
+
+# Regex dùng cho _technique_flags. Chỉ cần nhận diện "có hay không" một kiểu
+# obfuscation chính; không tách token chi tiết vì state tabular phải nhỏ.
 _COMMENT_RE = re.compile(r"--|/\*")
 _URL_ENC_RE = re.compile(r"%[0-9a-fA-F]{2}")
 _WS_RE = re.compile(r"\s\s|\t")
-_CASE_RE = re.compile(r"\b(?:[A-Z]{2,}[a-z]|[a-z]+[A-Z])[A-Za-z]*\b")  # keyword bị mix case
+_CASE_RE = re.compile(r"\b(?:[A-Z]{2,}[a-z]|[a-z]+[A-Z])[A-Za-z]*\b")
+
 
 def _technique_flags(payload: str) -> str:
-    """Obfuscation class chính. Ưu tiên: comment > url > whitespace > case."""
+    """Trả về class obfuscation chính theo thứ tự ưu tiên.
+
+    Một mẫu có thể có nhiều kiểu obfuscation cùng lúc (build_adversarial_set
+    áp nhiều action liên tiếp). Gộp thành một nhãn duy nhất giữ state space
+    nhỏ; agent học chain thông qua việc state đổi class sau mỗi action.
+    """
     if _COMMENT_RE.search(payload):
         return "cmt"
     if _URL_ENC_RE.search(payload):
@@ -38,21 +54,15 @@ def _technique_flags(payload: str) -> str:
         return "case"
     return "clean"
 
-LEARNING_RATE = 0.3
-DISCOUNT = 0.9
-EPSILON_START = 0.3
-EPSILON_MIN = 0.05
-EPSILON_DECAY = 0.95  # per epoch
-STEP_PENALTY = 0.01
-EPOCHS = 60
-
-
 def state_key(observation, flags: str) -> str:
+    """5 bin trong band [0.4, 0.6]; ngoài band episode đã dừng nên không cần."""
     confidence_bin = min(4, max(0, int((observation.sqli_confidence - 0.4) * 25)))
     return f"{observation.label}:{confidence_bin}:{observation.remaining_actions}:{flags}"
 
 
 def greedy_action(q_table: dict, observation, flags: str) -> str:
+    """Greedy action. Fallback về `skip` cho state chưa thăm để policy non
+    không bắn normalization bừa trước khi học được gì."""
     values = q_table.get(state_key(observation, flags))
     if not values:
         return "skip"
@@ -67,11 +77,11 @@ def train_episode(environment, true_label, q_table, rng, epsilon, stats, flags):
     while environment.stop_reason is None:
         observation = environment.observation
         state = state_key(observation, flags)
+
         if rng.random() < epsilon:
             action = rng.choice(ACTIONS)
         else:
             action = greedy_action(q_table, observation, flags)
-        
 
         step = environment.step(action)
         stats["actions"][action] += 1
@@ -148,10 +158,13 @@ def run_training(samples, predictor, rng) -> tuple[dict, dict]:
         for sample in samples:
             env = make_environment(predictor, sample)
             if env.stop_reason is not None:
+                # Checkpoint khác với lúc build tập adversarial, mẫu không còn
+                # trong vùng bất định nữa. Bỏ qua thay vì ép vào episode rỗng.
                 skipped_out_of_band += 1
                 continue
             flags = _technique_flags(sample["payload"])
             train_episode(env, sample["true_label"], q_table, rng, epsilon, stats, flags)
+            episodes_trained += 1
 
     train_summary = {
         "epochs": EPOCHS,
@@ -221,6 +234,8 @@ def evaluate(samples, predictor, q_table):
             conf_before_benign.append(conf_before)
             conf_after_benign.append(conf_after)
 
+        # set(): mỗi mẫu chỉ tính 1 lần cho mỗi technique dù techniques tuple
+        # có thể lặp (obfuscation chain áp cùng action nhiều lần).
         for tech in set(sample.get("techniques", ())):
             bucket = per_tech[tech]
             if true_label == 1:
