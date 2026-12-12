@@ -157,3 +157,7 @@ python -m src.rl.train_policy
 python -m src.rl.significance_test
 python -m streamlit run app/cnn_demo.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
+
+## 6. Demo RL trên giao diện
+
+Giao diện Streamlit hiển thị kết quả trước/sau RL, phân bố action và nhật ký thao tác theo từng episode. Dữ liệu được đọc từ `results/day5_rl_eval.json`; checkpoint `best.pt` được dùng để dự đoán payload. Khi demo, nên chọn episode có action chuẩn hóa để thấy sự thay đổi rõ hơn.
