@@ -1,0 +1,92 @@
+{
+  "data_source": "data\\processed\\test.csv",
+  "checkpoint": "results\\cnn\\best.pt",
+  "device": "cpu",
+  "n_samples_requested": 500,
+  "n_samples_actual": 500,
+  "dataset_latency_stats": {
+    "count": 500,
+    "mean_ms": 0.5667,
+    "median_ms": 0.5632,
+    "stdev_ms": 0.0638,
+    "min_ms": 0.2892,
+    "p95_ms": 0.6532,
+    "p99_ms": 0.7819,
+    "max_ms": 1.0389,
+    "total_s": 0.2834
+  },
+  "dataset_errors": [],
+  "edge_case_results": [
+    {
+      "case": "empty_string",
+      "payload_length": 0,
+      "latency_ms": 0.6841,
+      "label": 0,
+      "sqli_confidence": 0.325787
+    },
+    {
+      "case": "whitespace_only",
+      "payload_length": 3,
+      "latency_ms": 0.5855,
+      "label": 1,
+      "sqli_confidence": 0.758375
+    },
+    {
+      "case": "very_long_201_chars",
+      "payload_length": 201,
+      "latency_ms": 0.5902,
+      "label": 0,
+      "sqli_confidence": 0.001115
+    },
+    {
+      "case": "very_long_1000_chars",
+      "payload_length": 990,
+      "latency_ms": 0.5824,
+      "label": 1,
+      "sqli_confidence": 0.785467
+    },
+    {
+      "case": "unicode_basic",
+      "payload_length": 45,
+      "latency_ms": 0.5759,
+      "label": 0,
+      "sqli_confidence": 0.001421
+    },
+    {
+      "case": "unicode_emoji",
+      "payload_length": 19,
+      "latency_ms": 0.5693,
+      "label": 1,
+      "sqli_confidence": 0.911064
+    },
+    {
+      "case": "sql_comment_obfuscated",
+      "payload_length": 26,
+      "latency_ms": 0.566,
+      "label": 1,
+      "sqli_confidence": 0.594801
+    },
+    {
+      "case": "url_encoded",
+      "payload_length": 25,
+      "latency_ms": 0.5697,
+      "label": 0,
+      "sqli_confidence": 0.000364
+    },
+    {
+      "case": "null_byte_like",
+      "payload_length": 15,
+      "latency_ms": 0.5714,
+      "label": 0,
+      "sqli_confidence": 0.00225
+    },
+    {
+      "case": "mixed_special_chars",
+      "payload_length": 26,
+      "latency_ms": 0.6085,
+      "label": 0,
+      "sqli_confidence": 0.058957
+    }
+  ],
+  "edge_case_errors": []
+}
