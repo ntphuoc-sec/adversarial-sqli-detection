@@ -1,0 +1,69 @@
+"""Bundle the local classifier and verify the extracted copy using this interpreter."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+from zipfile import ZIP_DEFLATED, ZipFile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = """
+run_demo.cmd requirements.txt
+app/phase4_demo.py docs/PHASE4.md src/models/phase4.py src/models/train_phase4.py
+src/evaluation/table_ii.py outputs/phase4/config.json outputs/phase4/metrics.json
+outputs/phase4/comparison.json outputs/phase4/runs.csv outputs/phase4/TABLE_II.md
+outputs/phase4/validation.png outputs/phase4/confusion.png outputs/phase4/predictions.npz
+app/phase3_demo.py docs/PHASE3.md
+src/rl/double_dqn.py src/rl/phase3_data.py src/rl/train_phase3.py src/rl/phase3_predict.py
+src/evaluation/check_phase3.py src/evaluation/plot_phase3.py
+outputs/phase12/aggregate/lambda_0.3.pt
+outputs/phase3/best.pt outputs/phase3/checks.json outputs/phase3/config.json
+outputs/phase3/metrics.json outputs/phase3/history.json outputs/phase3/training.png
+outputs/phase3/test_episodes.jsonl
+app/cnn_demo.py app/demo_inference.py
+app/assets/catalog_policy.json app/assets/offline_policy.json app/assets/verification.json
+data/DATASET.md data/LICENSE.HttpParamsDataset
+data/processed/train.csv data/processed/val.csv data/processed/test.csv
+results/cnn/best.pt results/robust/candidate.pt
+results/day5_rl_policy.json results/day5_rl_eval.json
+data/adversarial/train.json data/adversarial/test.json
+docs/images/day5_comparison.png
+src/__init__.py src/data/__init__.py src/data/char_dataset.py src/data/audit_splits.py
+src/data/normalize_input.py src/data/prepare_dataset.py
+src/evaluation/__init__.py src/evaluation/check_normalization.py
+src/evaluation/verify_demo.py src/evaluation/metrics.py src/evaluation/evaluate_cnn.py
+src/models/__init__.py src/models/train_baseline.py src/models/train_cnn.py
+src/models/char_cnn.py src/models/predict_cnn.py src/models/robust_finetune.py
+src/data/paper_data.py src/models/paper_cnn.py src/models/train_paper.py
+src/evaluation/paper_figures.py src/evaluation/paper_bn_check.py
+src/rl/__init__.py src/rl/environment.py src/rl/train_policy.py
+src/rl/train_demo_policy.py src/rl/train_offline_demo.py
+""".split()
+
+
+def main():
+    out = ROOT / "outputs"
+    out.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=out) as work:
+        archive = Path(work) / "SQLi-Phase4-Day5-Demo.zip"
+        with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
+            bundle.write(ROOT / "TECHNICAL.md", "README.md")
+            for name in FILES:
+                bundle.write(ROOT / name, name)
+            for model in ("ANN", "LSTM", "TextCNN"):
+                for seed in (42, 43, 44):
+                    for ext in ("json", "pt"):
+                        name = f"outputs/phase4/runs/{model}_{seed}.{ext}"
+                        bundle.write(ROOT/name, name)
+            for test in sorted((ROOT / "tests").glob("test_*.py")):
+                bundle.write(test, test.relative_to(ROOT))
+        clean = Path(work) / "extracted"
+        with ZipFile(archive) as bundle:
+            bundle.extractall(clean)
+        subprocess.run([sys.executable, "-E", "-m", "unittest", "discover", "-s", "tests", "-v"],
+                       cwd=clean, check=True)
+        print(archive.replace(out / archive.name))
+
+
+if __name__ == "__main__":
+    main()
