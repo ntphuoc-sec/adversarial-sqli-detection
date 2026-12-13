@@ -1,0 +1,196 @@
+{
+  "checkpoint_md5": "87a2df84dd74e6f78fce944620191256",
+  "scope": "benign_catalog_controls",
+  "train_count": 112,
+  "gated_train_count": 5,
+  "training": {
+    "epochs": 60,
+    "episodes_trained": 300,
+    "skipped_out_of_band": 0,
+    "num_states": 17,
+    "total_reward": 167.7471,
+    "avg_reward_per_step": 0.311798,
+    "action_distribution": {
+      "remove_comments": 188,
+      "skip": 295,
+      "normalize_whitespace": 17,
+      "url_decode": 21,
+      "normalize_case": 17
+    },
+    "stop_reason_distribution": {
+      "skip": 295,
+      "max_actions": 5
+    },
+    "epsilon_start": 0.3,
+    "epsilon_end": 0.05
+  },
+  "q_table": {
+    "1:3:5:cmt": {
+      "remove_comments": 0.9899999999999999,
+      "normalize_whitespace": 0.07508999999999999,
+      "normalize_case": 0.1998675029011574,
+      "skip": 0.0,
+      "url_decode": -0.003
+    },
+    "0:0:4:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.007599,
+      "remove_comments": -0.00657,
+      "normalize_case": -0.00657,
+      "normalize_whitespace": -0.0051
+    },
+    "0:1:5:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.00657,
+      "remove_comments": -0.0083193,
+      "normalize_case": -0.27609841538999996,
+      "normalize_whitespace": -0.007599
+    },
+    "1:4:5:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": 0.9899999912756461,
+      "normalize_case": -0.059675148010253906,
+      "normalize_whitespace": 0.36400162230000005
+    },
+    "1:3:4:cmt": {
+      "url_decode": -0.003,
+      "remove_comments": 0.5049
+    },
+    "1:3:3:cmt": {
+      "skip": 0.0
+    },
+    "0:1:4:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003,
+      "normalize_case": -0.303,
+      "normalize_whitespace": -0.003
+    },
+    "1:4:4:cmt": {
+      "skip": 0.0,
+      "normalize_whitespace": -0.003,
+      "url_decode": -0.003,
+      "remove_comments": 0.9329284701
+    },
+    "0:0:3:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.0051,
+      "remove_comments": -0.003,
+      "normalize_case": -0.0051,
+      "normalize_whitespace": -0.0051
+    },
+    "1:4:3:cmt": {
+      "normalize_case": -0.003,
+      "url_decode": -0.003,
+      "remove_comments": 0.297
+    },
+    "1:4:2:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.003
+    },
+    "0:0:2:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "normalize_case": -0.003,
+      "remove_comments": -0.003,
+      "normalize_whitespace": -0.003
+    },
+    "1:4:1:cmt": {
+      "skip": 0.0
+    },
+    "0:0:1:cmt": {
+      "skip": 0.0,
+      "normalize_case": -0.003,
+      "url_decode": -0.003,
+      "remove_comments": -0.003
+    },
+    "0:1:3:cmt": {
+      "skip": 0.0,
+      "normalize_case": -0.003,
+      "url_decode": -0.003
+    },
+    "0:1:2:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003
+    },
+    "0:1:1:cmt": {
+      "normalize_whitespace": -0.003,
+      "url_decode": -0.003
+    }
+  },
+  "evaluation": {
+    "sample_count": 56,
+    "sqli_count": 0,
+    "benign_count": 56,
+    "bypassed_count": 52,
+    "recall_before": null,
+    "recall_after": null,
+    "false_positive_rate_before": 0.0714,
+    "false_positive_rate_after": 0.0357,
+    "avg_confidence_sqli_before": null,
+    "avg_confidence_sqli_after": null,
+    "avg_confidence_benign_before": 0.126054,
+    "avg_confidence_benign_after": 0.106497,
+    "avg_steps": 0.107,
+    "action_distribution": {
+      "remove_comments": 2,
+      "skip": 4
+    },
+    "stop_reason_distribution": {
+      "outside_uncertainty_band": 52,
+      "skip": 4
+    },
+    "per_technique": {}
+  },
+  "demo_episode": {
+    "id": "apples-line-2026",
+    "true_label": 0,
+    "techniques": [],
+    "label_before": 1,
+    "label_after": 0,
+    "confidence_before": 0.570675,
+    "confidence_after": 0.012663,
+    "bypassed": false,
+    "stop_reason": "skip",
+    "transitions": [
+      {
+        "action": "remove_comments",
+        "status": "changed",
+        "payload_before": "SELECT 'apples' -- 2026",
+        "payload_after": "SELECT 'apples'  ",
+        "before": {
+          "label": 1,
+          "sqli_confidence": 0.5706745982170105,
+          "remaining_actions": 5
+        },
+        "after": {
+          "label": 0,
+          "sqli_confidence": 0.012663346715271473,
+          "remaining_actions": 4
+        },
+        "reward": -0.558011251501739,
+        "stop_reason": null
+      },
+      {
+        "action": "skip",
+        "status": "skipped",
+        "payload_before": "SELECT 'apples'  ",
+        "payload_after": "SELECT 'apples'  ",
+        "before": {
+          "label": 0,
+          "sqli_confidence": 0.012663346715271473,
+          "remaining_actions": 4
+        },
+        "after": {
+          "label": 0,
+          "sqli_confidence": 0.012663346715271473,
+          "remaining_actions": 3
+        },
+        "reward": 0.0,
+        "stop_reason": "skip"
+      }
+    ]
+  }
+}

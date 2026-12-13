@@ -93,10 +93,9 @@ def train_episode(environment, true_label, q_table, rng, epsilon, stats, flags):
         # Partial credit: đang sai nhưng confidence tiến về phía đúng.
         # Chỉ thưởng khi action thực sự làm thay đổi input (tránh reward action rỗng).
         if action != "skip" and step.status == "changed":
-            if true_label == 1 and correct_before == 0 and correct_after == 0:
-                reward += (step.after.sqli_confidence - step.before.sqli_confidence) * 0.5
-            elif true_label == 0 and correct_before == 1 and correct_after == 1:
-                reward += (step.before.sqli_confidence - step.after.sqli_confidence) * 0.5
+            if not correct_before and not correct_after:
+                delta = step.after.sqli_confidence - step.before.sqli_confidence
+                reward += (delta if true_label == 1 else -delta) * 0.5
 
         if action != "skip":
             reward -= STEP_PENALTY

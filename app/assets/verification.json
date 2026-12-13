@@ -1,0 +1,259 @@
+{
+  "sha256": {
+    "results/cnn/best.pt": "259fa609fbaa29cb4e5c87bc09c5b35a9c3e1b3621c6342a2ba7bd08d85a3954",
+    "results/robust/candidate.pt": "519306efcffbdcaf7ff5818e9da443c9cb53e1791bbf45db5f618c9b67f2f54a",
+    "app/assets/offline_policy.json": "b9d04d291a3d6f2e6d732b5e0c179511f566bd8cfde4f385335915f5bc1ca752",
+    "data/processed/test.csv": "204c8c325fda2d3785ed5da0d764076f208f92984ff8f737ec2d5b67948d28af",
+    "data/processed/train.csv": "e2ab426d55dc02ea58521ede2dda93f6de80bf339277d73daff44b1ffd79c6c5",
+    "data/processed/val.csv": "4a05a4a439e2bdda88a9b20f8c8b9fe89ad3b14e8c047ae5e99ce44c85253dee"
+  },
+  "python": "3.9.13",
+  "torch": "2.2.2+cpu",
+  "cpu": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "threads": 1,
+  "warmup": 20,
+  "seed": 42,
+  "audit": {
+    "max_length": 200,
+    "splits": {
+      "train": {
+        "rows": 18093,
+        "benign": 11582,
+        "sqli": 6511,
+        "blank_payloads": 0,
+        "duplicate_rows": 0
+      },
+      "val": {
+        "rows": 6031,
+        "benign": 3861,
+        "sqli": 2170,
+        "blank_payloads": 0,
+        "duplicate_rows": 0
+      },
+      "test": {
+        "rows": 6032,
+        "benign": 3861,
+        "sqli": 2171,
+        "blank_payloads": 0,
+        "duplicate_rows": 0
+      }
+    },
+    "overlap": {
+      "train/val": {
+        "exact_payloads": 0,
+        "model_inputs": 23
+      },
+      "train/test": {
+        "exact_payloads": 0,
+        "model_inputs": 32
+      },
+      "val/test": {
+        "exact_payloads": 0,
+        "model_inputs": 10
+      }
+    }
+  },
+  "quality": {
+    "test": {
+      "count": 6032,
+      "sqli": 2171,
+      "methods": {
+        "Baseline": {
+          "fp": 0,
+          "fn": 6,
+          "fpr": 0.0,
+          "accuracy": 0.9990053050397878,
+          "precision": 1.0,
+          "recall": 0.9972362966374942,
+          "f1": 0.9986162361623616
+        },
+        "CNN": {
+          "fp": 0,
+          "fn": 0,
+          "fpr": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "CNN + RL": {
+          "fp": 0,
+          "fn": 0,
+          "fpr": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "CNN + fixed": {
+          "fp": 0,
+          "fn": 0,
+          "fpr": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "FGM": {
+          "fp": 0,
+          "fn": 0,
+          "fpr": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      },
+      "gated": 0
+    },
+    "unseen": {
+      "count": 5984,
+      "sqli": 2123,
+      "methods": {
+        "Baseline": {
+          "fp": 0,
+          "fn": 6,
+          "fpr": 0.0,
+          "accuracy": 0.9989973262032086,
+          "precision": 1.0,
+          "recall": 0.9971738106453132,
+          "f1": 0.9985849056603774
+        },
+        "CNN": {
+          "fp": 0,
+          "fn": 0,
+          "fpr": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "CNN + RL": {
+          "fp": 0,
+          "fn": 0,
+          "fpr": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "CNN + fixed": {
+          "fp": 0,
+          "fn": 0,
+          "fpr": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        },
+        "FGM": {
+          "fp": 0,
+          "fn": 0,
+          "fpr": 0.0,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0
+        }
+      }
+    },
+    "controls": {
+      "count": 56,
+      "sqli": 0,
+      "methods": {
+        "Baseline": {
+          "fp": 25,
+          "fn": 0,
+          "fpr": 0.44642857142857145
+        },
+        "CNN": {
+          "fp": 4,
+          "fn": 0,
+          "fpr": 0.07142857142857142
+        },
+        "CNN + RL": {
+          "fp": 2,
+          "fn": 0,
+          "fpr": 0.03571428571428571
+        },
+        "CNN + fixed": {
+          "fp": 2,
+          "fn": 0,
+          "fpr": 0.03571428571428571
+        },
+        "FGM": {
+          "fp": 2,
+          "fn": 0,
+          "fpr": 0.03571428571428571
+        }
+      },
+      "gated": 4
+    }
+  },
+  "latency": {
+    "test": {
+      "Baseline": {
+        "n": 1000,
+        "mean_ms": 0.5274814,
+        "p50_ms": 0.48695,
+        "p95_ms": 0.7243549999999997
+      },
+      "CNN": {
+        "n": 1000,
+        "mean_ms": 0.5610522,
+        "p50_ms": 0.55425,
+        "p95_ms": 0.652205
+      },
+      "CNN + RL": {
+        "n": 1000,
+        "mean_ms": 0.5689038000000001,
+        "p50_ms": 0.5589,
+        "p95_ms": 0.6629
+      },
+      "CNN + fixed": {
+        "n": 1000,
+        "mean_ms": 0.5607727,
+        "p50_ms": 0.54965,
+        "p95_ms": 0.66204
+      },
+      "FGM": {
+        "n": 1000,
+        "mean_ms": 0.56171,
+        "p50_ms": 0.55435,
+        "p95_ms": 0.65002
+      }
+    },
+    "gated_controls": {
+      "Baseline": {
+        "n": 1000,
+        "mean_ms": 0.498138,
+        "p50_ms": 0.4803,
+        "p95_ms": 0.621005
+      },
+      "CNN": {
+        "n": 1000,
+        "mean_ms": 0.5565300999999999,
+        "p50_ms": 0.5403,
+        "p95_ms": 0.62873
+      },
+      "CNN + RL": {
+        "n": 1000,
+        "mean_ms": 0.8518136,
+        "p50_ms": 0.93055,
+        "p95_ms": 1.19803
+      },
+      "CNN + fixed": {
+        "n": 1000,
+        "mean_ms": 1.1138674999999998,
+        "p50_ms": 1.0907499999999999,
+        "p95_ms": 1.23566
+      },
+      "FGM": {
+        "n": 1000,
+        "mean_ms": 0.5572328999999999,
+        "p50_ms": 0.5419,
+        "p95_ms": 0.630105
+      }
+    }
+  }
+}
