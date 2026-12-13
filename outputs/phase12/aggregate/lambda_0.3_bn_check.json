@@ -1,0 +1,66 @@
+{
+  "checkpoint_sha256": "861364e9c87f4406d44e7edc23d25b71c352c15633d2eaec21a519d62a4a011c",
+  "calibration_rows": 4096,
+  "seed": 42,
+  "validation_before": {
+    "accuracy": 0.811475,
+    "precision": 0.6807401393102859,
+    "recall": 0.995625,
+    "f1": 0.8086089185553667,
+    "count": 40000,
+    "matrix": [
+      [
+        16529,
+        7471
+      ],
+      [
+        70,
+        15930
+      ]
+    ],
+    "in_band": 6326,
+    "in_band_sqli": 44,
+    "mean_confidence": 0.8200886845588684
+  },
+  "validation_after": {
+    "accuracy": 0.99355,
+    "precision": 0.9972832954258276,
+    "recall": 0.9865625,
+    "f1": 0.9918939298730678,
+    "count": 40000,
+    "matrix": [
+      [
+        23957,
+        43
+      ],
+      [
+        215,
+        15785
+      ]
+    ],
+    "in_band": 45,
+    "in_band_sqli": 27,
+    "mean_confidence": 0.9956884980201721
+  },
+  "calibrated_sha256": "90b98a7201e138c3a883b7598dd2f85dd5714c2fe4d73235e836c33d80bff42e",
+  "test_after": {
+    "accuracy": 0.993475,
+    "precision": 0.9977860712252514,
+    "recall": 0.985875,
+    "f1": 0.9917947750636612,
+    "count": 40000,
+    "matrix": [
+      [
+        23965,
+        35
+      ],
+      [
+        226,
+        15774
+      ]
+    ],
+    "in_band": 41,
+    "in_band_sqli": 27,
+    "mean_confidence": 0.9956822395324707
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "splits": {
+    "train": {
+      "rows": 120000,
+      "benign": 72000,
+      "sqli": 48000,
+      "blank": 0,
+      "truncated": 50994,
+      "identical_encoded_rows": 0,
+      "sha256": "f2f3c039602b168f6549ae1bb09196189fc0b336ffa54be6f0ab71fe3ac0867b"
+    },
+    "val": {
+      "rows": 40000,
+      "benign": 24000,
+      "sqli": 16000,
+      "blank": 0,
+      "truncated": 16986,
+      "identical_encoded_rows": 0,
+      "sha256": "19f49209d0f0234620db7184617a9fc20b6309c65303c654b359125c26576a52"
+    },
+    "test": {
+      "rows": 40000,
+      "benign": 24000,
+      "sqli": 16000,
+      "blank": 0,
+      "truncated": 17196,
+      "identical_encoded_rows": 0,
+      "sha256": "aa17ca8af99a8bb22e22b3f4f744dab6bad432ab6063ce3477f2516472c505ff"
+    }
+  },
+  "encoded_overlap": {
+    "train/val": 0,
+    "train/test": 0,
+    "val/test": 0
+  }
+}

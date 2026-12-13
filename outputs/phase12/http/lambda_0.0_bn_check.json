@@ -1,0 +1,45 @@
+{
+  "checkpoint_sha256": "28790ed1b2c4d3de379dbc3878b50c69417df9fd2df439489b0b0132b0522241",
+  "calibration_rows": 4096,
+  "seed": 42,
+  "validation_before": {
+    "accuracy": 0.9855745315868015,
+    "precision": 1.0,
+    "recall": 0.9599078341013825,
+    "f1": 0.9795438513990125,
+    "count": 6031,
+    "matrix": [
+      [
+        3861,
+        0
+      ],
+      [
+        87,
+        2083
+      ]
+    ],
+    "in_band": 121,
+    "in_band_sqli": 121,
+    "mean_confidence": 0.9359447360038757
+  },
+  "validation_after": {
+    "accuracy": 0.9996683800364782,
+    "precision": 1.0,
+    "recall": 0.9990783410138249,
+    "f1": 0.9995389580451821,
+    "count": 6031,
+    "matrix": [
+      [
+        3861,
+        0
+      ],
+      [
+        2,
+        2168
+      ]
+    ],
+    "in_band": 0,
+    "in_band_sqli": 0,
+    "mean_confidence": 0.9993924498558044
+  }
+}

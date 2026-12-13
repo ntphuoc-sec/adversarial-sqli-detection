@@ -1,0 +1,20 @@
+{
+  "architecture": "paper_cnn_v1",
+  "seed": 42,
+  "batch": 64,
+  "epochs": 3,
+  "lr": 0.0002,
+  "device": "cpu",
+  "threads": 5,
+  "torch": "2.2.2+cpu",
+  "data": "outputs\\phase12\\corpus",
+  "sha256": {
+    "train": "f2f3c039602b168f6549ae1bb09196189fc0b336ffa54be6f0ab71fe3ac0867b",
+    "val": "19f49209d0f0234620db7184617a9fc20b6309c65303c654b359125c26576a52",
+    "test": "aa17ca8af99a8bb22e22b3f4f744dab6bad432ab6063ce3477f2516472c505ff"
+  },
+  "model_sha256": "f943ac36a5e9ef278d0b5feebcd70e569a98efa6981745d0b022bdc19fa369fc",
+  "selection": "max validation F1, earliest tie",
+  "loss_input": "softmax",
+  "spatial_training": "deferred to sequence task"
+}

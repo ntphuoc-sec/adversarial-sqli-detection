@@ -1,0 +1,233 @@
+{
+  "inputs": {
+    "syedsaqlainhussain.zip": {
+      "source": "https://www.kaggle.com/datasets/syedsaqlainhussain/sql-injection-dataset",
+      "sha256": "14005e45fddffc0007e5e518b4f5425d95211e4900f0cc866e67f1860496fa42"
+    },
+    "sajid576.zip": {
+      "source": "https://www.kaggle.com/datasets/sajid576/sql-injection-dataset",
+      "sha256": "32bfed8b2098790ade5b3dacd36cf4e2481509b04805683789df852a18e9f634"
+    },
+    "alextrinity.zip": {
+      "source": "https://www.kaggle.com/datasets/alextrinity/sqli-xss-dataset",
+      "sha256": "83fa8c6d7cb86c37dfd9477fc701ff743a6a120dc62efa9f79149f2d3db2d72f"
+    },
+    "ispangler.zip": {
+      "source": "https://www.kaggle.com/datasets/ispangler/csic-2010-web-application-attacks",
+      "sha256": "67d7c414c730f51b46930cdf85a852f646137903108859816eded6a9fe3d01c2"
+    },
+    "train_sql.txt": {
+      "source": "https://raw.githubusercontent.com/fishyyh/CNN-SQL/450b3f92edc7aa863b13fd8998809dd027431e17/CNN_SQL/data/train_sql.txt",
+      "sha256": "4303152d05275ef347d8d0aea12d4d903dc2e4d348e86a731749f9b1bc4fa680"
+    },
+    "train_normal.txt": {
+      "source": "https://raw.githubusercontent.com/fishyyh/CNN-SQL/450b3f92edc7aa863b13fd8998809dd027431e17/CNN_SQL/data/train_normal.txt",
+      "sha256": "a290efef61b5abece22a1297de7c328fba00533f3693fed3590c422750830b8b"
+    },
+    "test_sql.txt": {
+      "source": "https://raw.githubusercontent.com/fishyyh/CNN-SQL/450b3f92edc7aa863b13fd8998809dd027431e17/CNN_SQL/data/test_sql.txt",
+      "sha256": "3a5987e7f4d4627756b93a74f5042d0a073eb725af88ac1e32b2892af87425c1"
+    },
+    "test_normal.txt": {
+      "source": "https://raw.githubusercontent.com/fishyyh/CNN-SQL/450b3f92edc7aa863b13fd8998809dd027431e17/CNN_SQL/data/test_normal.txt",
+      "sha256": "54b5d5ab6e41510f0db2bd5fb492b081eb96558fbd6545c3842db87a25c07bf4"
+    },
+    "validation_sql.txt": {
+      "source": "https://raw.githubusercontent.com/fishyyh/CNN-SQL/450b3f92edc7aa863b13fd8998809dd027431e17/CNN_SQL/data/validation_sql.txt",
+      "sha256": "7264e31cd18c0d9740d5835eb5d60885d1464a341bf52c3665ad999a55b202e8"
+    },
+    "validation_normal.txt": {
+      "source": "https://raw.githubusercontent.com/fishyyh/CNN-SQL/450b3f92edc7aa863b13fd8998809dd027431e17/CNN_SQL/data/validation_normal.txt",
+      "sha256": "7874d61116f1cb3b35e9eb959e5cdd52ee482118213cf5869e26f32515640465"
+    }
+  },
+  "input_rows": 365623,
+  "excluded": {
+    "invalid": 57011,
+    "conflicting_rows": 8648,
+    "redundant_rows": 91305
+  },
+  "available_unique": {
+    "0": 122158,
+    "1": 86501
+  },
+  "selected": 200000,
+  "splits": {
+    "train": {
+      "sha256": "f2f3c039602b168f6549ae1bb09196189fc0b336ffa54be6f0ab71fe3ac0867b",
+      "rows": 120000,
+      "benign": 72000,
+      "sqli": 48000,
+      "truncated": 50994,
+      "by_source": {
+        "SQLiV3.csv": {
+          "benign": 7100,
+          "sqli": 5871
+        },
+        "csic_normal": {
+          "benign": 4443,
+          "sqli": 0
+        },
+        "mixed_binary_only": {
+          "benign": 30167,
+          "sqli": 20901
+        },
+        "modified": {
+          "benign": 549,
+          "sqli": 7
+        },
+        "sqli.csv": {
+          "benign": 1749,
+          "sqli": 530
+        },
+        "sqliv2.csv": {
+          "benign": 11383,
+          "sqli": 5603
+        },
+        "test_normal": {
+          "benign": 1664,
+          "sqli": 0
+        },
+        "test_sql": {
+          "benign": 0,
+          "sqli": 1437
+        },
+        "train_normal": {
+          "benign": 10557,
+          "sqli": 0
+        },
+        "train_sql": {
+          "benign": 0,
+          "sqli": 10183
+        },
+        "validation_normal": {
+          "benign": 4388,
+          "sqli": 0
+        },
+        "validation_sql": {
+          "benign": 0,
+          "sqli": 3468
+        }
+      }
+    },
+    "val": {
+      "sha256": "19f49209d0f0234620db7184617a9fc20b6309c65303c654b359125c26576a52",
+      "rows": 40000,
+      "benign": 24000,
+      "sqli": 16000,
+      "truncated": 16986,
+      "by_source": {
+        "SQLiV3.csv": {
+          "benign": 2360,
+          "sqli": 1885
+        },
+        "csic_normal": {
+          "benign": 1468,
+          "sqli": 0
+        },
+        "mixed_binary_only": {
+          "benign": 10069,
+          "sqli": 6954
+        },
+        "modified": {
+          "benign": 174,
+          "sqli": 6
+        },
+        "sqli.csv": {
+          "benign": 593,
+          "sqli": 172
+        },
+        "sqliv2.csv": {
+          "benign": 3834,
+          "sqli": 1865
+        },
+        "test_normal": {
+          "benign": 552,
+          "sqli": 0
+        },
+        "test_sql": {
+          "benign": 0,
+          "sqli": 495
+        },
+        "train_normal": {
+          "benign": 3467,
+          "sqli": 0
+        },
+        "train_sql": {
+          "benign": 0,
+          "sqli": 3466
+        },
+        "validation_normal": {
+          "benign": 1483,
+          "sqli": 0
+        },
+        "validation_sql": {
+          "benign": 0,
+          "sqli": 1157
+        }
+      }
+    },
+    "test": {
+      "sha256": "aa17ca8af99a8bb22e22b3f4f744dab6bad432ab6063ce3477f2516472c505ff",
+      "rows": 40000,
+      "benign": 24000,
+      "sqli": 16000,
+      "truncated": 17196,
+      "by_source": {
+        "SQLiV3.csv": {
+          "benign": 2363,
+          "sqli": 1886
+        },
+        "csic_normal": {
+          "benign": 1569,
+          "sqli": 0
+        },
+        "mixed_binary_only": {
+          "benign": 9970,
+          "sqli": 7019
+        },
+        "modified": {
+          "benign": 172,
+          "sqli": 5
+        },
+        "sqli.csv": {
+          "benign": 601,
+          "sqli": 159
+        },
+        "sqliv2.csv": {
+          "benign": 3740,
+          "sqli": 1906
+        },
+        "test_normal": {
+          "benign": 530,
+          "sqli": 0
+        },
+        "test_sql": {
+          "benign": 0,
+          "sqli": 490
+        },
+        "train_normal": {
+          "benign": 3530,
+          "sqli": 0
+        },
+        "train_sql": {
+          "benign": 0,
+          "sqli": 3351
+        },
+        "validation_normal": {
+          "benign": 1525,
+          "sqli": 0
+        },
+        "validation_sql": {
+          "benign": 0,
+          "sqli": 1184
+        }
+      }
+    }
+  },
+  "encoded_overlap": {
+    "train/val": 0,
+    "train/test": 0,
+    "val/test": 0
+  }
+}
