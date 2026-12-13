@@ -1,0 +1,15 @@
+{
+  "sample_count": 1000,
+  "warmup": 20,
+  "seed": 42,
+  "device": "cpu",
+  "threads": 1,
+  "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "torch": "2.2.2+cpu",
+  "python": "3.9.13",
+  "uncertain": 0,
+  "correct": 1000,
+  "mean_ms": 3.8909263000000003,
+  "p50_ms": 3.3815,
+  "p95_ms": 7.2228449999999995
+}

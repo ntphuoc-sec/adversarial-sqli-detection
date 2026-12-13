@@ -17,6 +17,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import ConfusionMatrixDisplay, accuracy_score, classification_report, confusion_matrix
 from sklearn.pipeline import Pipeline
+from src.data.char_dataset import load_split
 
 
 RANDOM_SEED = 42
@@ -31,14 +32,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--metrics-output", type=Path, default=Path("results/baseline_metrics.json"))
     parser.add_argument("--figure-output", type=Path, default=Path("results/baseline_confusion_matrix.png"))
     return parser.parse_args()
-
-
-def load_split(path: Path) -> pd.DataFrame:
-    frame = pd.read_csv(path)
-    expected = {"payload", "label"}
-    if not expected.issubset(frame.columns):
-        raise ValueError(f"{path} must include columns: {sorted(expected)}")
-    return frame.dropna(subset=["payload", "label"])
 
 
 def metrics(y_true: pd.Series, y_pred: list[int]) -> dict[str, object]:
@@ -60,19 +53,21 @@ def metrics(y_true: pd.Series, y_pred: list[int]) -> dict[str, object]:
     }
 
 
+def fit_baseline(train: pd.DataFrame) -> Pipeline:
+    return Pipeline(
+        steps=[
+            ("features", TfidfVectorizer(analyzer="char", ngram_range=(2, 5), min_df=2, sublinear_tf=True)),
+            ("classifier", LogisticRegression(max_iter=2000, class_weight="balanced", random_state=RANDOM_SEED)),
+        ]
+    ).fit(train["payload"], train["label"])
+
+
 def main() -> None:
     args = parse_args()
     train = load_split(args.train)
     validation = load_split(args.val)
     test = load_split(args.test)
-
-    model = Pipeline(
-        steps=[
-            ("features", TfidfVectorizer(analyzer="char", ngram_range=(2, 5), min_df=2, sublinear_tf=True)),
-            ("classifier", LogisticRegression(max_iter=2000, class_weight="balanced", random_state=RANDOM_SEED)),
-        ]
-    )
-    model.fit(train["payload"], train["label"])
+    model = fit_baseline(train)
 
     val_predictions = model.predict(validation["payload"])
     test_predictions = model.predict(test["payload"])
@@ -84,6 +79,7 @@ def main() -> None:
     }
 
     args.model_output.parent.mkdir(parents=True, exist_ok=True)
+    args.metrics_output.parent.mkdir(parents=True, exist_ok=True)
     args.figure_output.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(model, args.model_output)
     args.metrics_output.write_text(json.dumps(outcome, indent=2), encoding="utf-8")
