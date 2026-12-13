@@ -8,14 +8,16 @@ venv/
 data/raw/*
 !data/raw/.gitkeep
 data/processed/*
-!data/processed/.gitkeep
 !data/processed/train.csv
 !data/processed/val.csv
 !data/processed/test.csv
 data/adversarial/*
-!data/adversarial/.gitkeep
+!data/adversarial/train.json
+!data/adversarial/test.json
 results/*
-!results/.gitkeep
+!results/day5_rl_policy.json
+!results/day5_rl_eval.json
+!results/day6_latency.json
 checkpoints/
 *.pt
 *.pth
@@ -25,10 +27,12 @@ checkpoints/
 !results/cnn/
 results/cnn/*
 !results/cnn/best.pt
+!results/robust/
+results/robust/*
+!results/robust/candidate.pt
 !results/day4/
 results/day4/*
 !results/day4/*.json
-!results/day6_latency.json
 # Downloaded reference material (the group report in docs/ remains trackable)
 Adversarial_SQLi_Detection_Using_Character-Level_CNN_and_Reinforcement_Learning.pdf
 # Local and temporary files
@@ -40,4 +44,22 @@ tmp/
 .vscode/
 .idea/
 Thumbs.db
-outputs/
+# Local work, old exports and presentation drafts
+/.local/
+/output/
+/docs/*.mp4
+/docs/report/*.pdf
+/docs/slides/*.pptx
+
+# Keep reproducible experiment results. Raw corpus and archives stay local.
+/outputs/*
+!/outputs/phase12/
+!/outputs/phase3/
+!/outputs/phase4/
+/outputs/**/*.zip
+/outputs/phase12/reference/
+/outputs/phase12/corpus/*
+!/outputs/phase12/corpus/manifest.json
+!/outputs/phase12/**/*.pt
+!/outputs/phase3/best.pt
+!/outputs/phase4/runs/*.pt
