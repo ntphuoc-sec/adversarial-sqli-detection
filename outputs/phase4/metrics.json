@@ -1,0 +1,245 @@
+{
+  "ANN_42": {
+    "name": "ANN",
+    "seed": 42,
+    "epoch": 3,
+    "parameters": 20930,
+    "checkpoint_sha256": "d254e4a3b58a4936867d89988ab225745a6a880851946b76da71fc5195cf7cff",
+    "test": {
+      "accuracy": 0.9855,
+      "precision": 0.9920229738353542,
+      "recall": 0.9715625,
+      "f1": 0.9816861383012314,
+      "count": 40000,
+      "matrix": [
+        [
+          23875,
+          125
+        ],
+        [
+          455,
+          15545
+        ]
+      ],
+      "in_band": 202,
+      "in_band_sqli": 113,
+      "mean_confidence": 0.9818121790885925
+    }
+  },
+  "ANN_43": {
+    "name": "ANN",
+    "seed": 43,
+    "epoch": 3,
+    "parameters": 20930,
+    "checkpoint_sha256": "bbd8fb4ad1766928a0c98d944790ff0a3aa8fbd113353349f3e32752c8ea8f5e",
+    "test": {
+      "accuracy": 0.98425,
+      "precision": 0.9943393799047987,
+      "recall": 0.966125,
+      "f1": 0.9800291637608571,
+      "count": 40000,
+      "matrix": [
+        [
+          23912,
+          88
+        ],
+        [
+          542,
+          15458
+        ]
+      ],
+      "in_band": 204,
+      "in_band_sqli": 144,
+      "mean_confidence": 0.9823911190032959
+    }
+  },
+  "ANN_44": {
+    "name": "ANN",
+    "seed": 44,
+    "epoch": 3,
+    "parameters": 20930,
+    "checkpoint_sha256": "16b75691a6c541cc6467cdd3bc5520152cc7790e21f6204b2104386f3e9f0f47",
+    "test": {
+      "accuracy": 0.985375,
+      "precision": 0.9872921540115066,
+      "recall": 0.976,
+      "f1": 0.9816136027909608,
+      "count": 40000,
+      "matrix": [
+        [
+          23799,
+          201
+        ],
+        [
+          384,
+          15616
+        ]
+      ],
+      "in_band": 245,
+      "in_band_sqli": 92,
+      "mean_confidence": 0.9776736497879028
+    }
+  },
+  "TextCNN_42": {
+    "name": "TextCNN",
+    "seed": 42,
+    "epoch": 3,
+    "parameters": 143650,
+    "checkpoint_sha256": "c1330397cfd76024d60b6b5c6eaa1b1d015a3914cfdbac3aa8cd97276ff43ce9",
+    "test": {
+      "accuracy": 0.982875,
+      "precision": 0.9970143441292919,
+      "recall": 0.9600625,
+      "f1": 0.9781895755723247,
+      "count": 40000,
+      "matrix": [
+        [
+          23954,
+          46
+        ],
+        [
+          639,
+          15361
+        ]
+      ],
+      "in_band": 47,
+      "in_band_sqli": 28,
+      "mean_confidence": 0.9834404587745667
+    }
+  },
+  "TextCNN_43": {
+    "name": "TextCNN",
+    "seed": 43,
+    "epoch": 3,
+    "parameters": 143650,
+    "checkpoint_sha256": "2619fe6680d5f8526f25c975aac035f208ee1e70122db3edb3128a0b43e61dde",
+    "test": {
+      "accuracy": 0.982775,
+      "precision": 0.9954695488965115,
+      "recall": 0.9613125,
+      "f1": 0.9780929064258688,
+      "count": 40000,
+      "matrix": [
+        [
+          23930,
+          70
+        ],
+        [
+          619,
+          15381
+        ]
+      ],
+      "in_band": 74,
+      "in_band_sqli": 23,
+      "mean_confidence": 0.9785940647125244
+    }
+  },
+  "TextCNN_44": {
+    "name": "TextCNN",
+    "seed": 44,
+    "epoch": 3,
+    "parameters": 143650,
+    "checkpoint_sha256": "5620bb4cfcc43628e685f81c24fab2dea7e19ed6defedd5b5ad63d1072353b29",
+    "test": {
+      "accuracy": 0.98325,
+      "precision": 0.9968883702839362,
+      "recall": 0.961125,
+      "f1": 0.978680073824222,
+      "count": 40000,
+      "matrix": [
+        [
+          23952,
+          48
+        ],
+        [
+          622,
+          15378
+        ]
+      ],
+      "in_band": 74,
+      "in_band_sqli": 37,
+      "mean_confidence": 0.9799160361289978
+    }
+  },
+  "LSTM_42": {
+    "name": "LSTM",
+    "seed": 42,
+    "epoch": 3,
+    "parameters": 139586,
+    "checkpoint_sha256": "7653a781c42781e7972dbc85ef360a3751b7503b60be80a35e919e98c066f132",
+    "test": {
+      "accuracy": 0.974275,
+      "precision": 0.9939293962388651,
+      "recall": 0.9414375,
+      "f1": 0.9669715936446798,
+      "count": 40000,
+      "matrix": [
+        [
+          23908,
+          92
+        ],
+        [
+          937,
+          15063
+        ]
+      ],
+      "in_band": 82,
+      "in_band_sqli": 52,
+      "mean_confidence": 0.9733270406723022
+    }
+  },
+  "LSTM_43": {
+    "name": "LSTM",
+    "seed": 43,
+    "epoch": 3,
+    "parameters": 139586,
+    "checkpoint_sha256": "0cde778a9fcf2d9c754c81f9004e0648ea30fbd64c1856b80380dd02d2a1b85d",
+    "test": {
+      "accuracy": 0.97895,
+      "precision": 0.9899159663865547,
+      "recall": 0.957125,
+      "f1": 0.9732443597076581,
+      "count": 40000,
+      "matrix": [
+        [
+          23844,
+          156
+        ],
+        [
+          686,
+          15314
+        ]
+      ],
+      "in_band": 355,
+      "in_band_sqli": 317,
+      "mean_confidence": 0.9740874171257019
+    }
+  },
+  "LSTM_44": {
+    "name": "LSTM",
+    "seed": 44,
+    "epoch": 3,
+    "parameters": 139586,
+    "checkpoint_sha256": "dc7ddf7de4303a186eb2d4ac0f9bca3e099d83fbd197962f2a45d7c82449681e",
+    "test": {
+      "accuracy": 0.978525,
+      "precision": 0.9876328502415459,
+      "recall": 0.9583125,
+      "f1": 0.9727517842981761,
+      "count": 40000,
+      "matrix": [
+        [
+          23808,
+          192
+        ],
+        [
+          667,
+          15333
+        ]
+      ],
+      "in_band": 356,
+      "in_band_sqli": 306,
+      "mean_confidence": 0.9700777530670166
+    }
+  }
+}

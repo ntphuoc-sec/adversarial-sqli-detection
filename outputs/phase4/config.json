@@ -1,0 +1,19 @@
+{
+  "sha256": {
+    "train": "f2f3c039602b168f6549ae1bb09196189fc0b336ffa54be6f0ab71fe3ac0867b",
+    "val": "19f49209d0f0234620db7184617a9fc20b6309c65303c654b359125c26576a52",
+    "test": "aa17ca8af99a8bb22e22b3f4f744dab6bad432ab6063ce3477f2516472c505ff"
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "epochs": 3,
+  "batch": 256,
+  "lr": 0.001,
+  "torch": "2.2.2+cpu",
+  "threads": 4,
+  "selection": "max val F1, earliest tie",
+  "model_sha256": "d1d4b27eaed912eea5d96d98f8daa752a4479f4ad7596308d50372a6fec32abb"
+}
