@@ -1,0 +1,462 @@
+{
+  "scope": "cnn_checkpoint",
+  "checkpoint": "results\\cnn\\best.pt",
+  "checkpoint_md5": "87a2df84dd74e6f78fce944620191256",
+  "train_set": "data\\adversarial\\train.json",
+  "train_sample_count": 300,
+  "actions": [
+    "url_decode",
+    "remove_comments",
+    "normalize_case",
+    "normalize_whitespace",
+    "skip"
+  ],
+  "hyperparams": {
+    "learning_rate": 0.3,
+    "discount": 0.9,
+    "epsilon_start": 0.3,
+    "epsilon_min": 0.05,
+    "epsilon_decay_per_epoch": 0.95,
+    "step_penalty": 0.01,
+    "epochs": 60,
+    "seed": 42
+  },
+  "train_summary": {
+    "epochs": 60,
+    "episodes_trained": 18000,
+    "skipped_out_of_band": 0,
+    "num_states": 63,
+    "total_reward": 2095.9643,
+    "avg_reward_per_step": 0.069541,
+    "action_distribution": {
+      "skip": 17950,
+      "url_decode": 2154,
+      "remove_comments": 6399,
+      "normalize_case": 825,
+      "normalize_whitespace": 2812
+    },
+    "stop_reason_distribution": {
+      "skip": 17950,
+      "max_actions": 50
+    },
+    "epsilon_start": 0.3,
+    "epsilon_end": 0.05
+  },
+  "q_table": {
+    "0:0:5:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.009898560996335766,
+      "remove_comments": -0.0023839463488674385,
+      "normalize_case": -0.009570897434512893,
+      "normalize_whitespace": -0.0059960916101221805
+    },
+    "0:1:5:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.00997350609568003,
+      "remove_comments": 0.06793621784041695,
+      "normalize_case": -0.009999977100086866,
+      "normalize_whitespace": -0.2770480144786366
+    },
+    "0:2:5:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.0035805817645194887,
+      "normalize_case": -0.008493414897423786,
+      "remove_comments": -0.004887319141229996,
+      "normalize_whitespace": -0.032434097131468304
+    },
+    "1:4:5:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.009999774606597093,
+      "remove_comments": -0.001647234826015366,
+      "normalize_case": -0.009999774606597093,
+      "normalize_whitespace": -0.0014761491618884284
+    },
+    "1:4:4:cmt": {
+      "remove_comments": -0.004054154630245575,
+      "url_decode": -0.009999973482691542,
+      "normalize_case": -0.009998658931380336,
+      "normalize_whitespace": -0.009994414541359168,
+      "skip": 0.0
+    },
+    "1:4:3:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.0094235199,
+      "remove_comments": -0.007599,
+      "normalize_case": -0.00882351,
+      "normalize_whitespace": -0.0098022673257
+    },
+    "0:1:4:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.009735222642554671,
+      "remove_comments": -0.009717088958805109,
+      "normalize_case": -0.009999988208396962,
+      "normalize_whitespace": -0.009999427704057927
+    },
+    "0:0:4:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.009995266103776114,
+      "remove_comments": -0.006396329679488495,
+      "normalize_case": -0.009999978295429838,
+      "normalize_whitespace": -0.002758929389803798
+    },
+    "0:0:3:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.009999061251966236,
+      "remove_comments": -0.0010741420559486179,
+      "normalize_case": -0.009999993633194239,
+      "normalize_whitespace": -0.007414889544816555
+    },
+    "1:3:5:cmt": {
+      "remove_comments": 0.18856195863678188,
+      "url_decode": -0.009999622423639791,
+      "normalize_case": -0.009999920839634222,
+      "normalize_whitespace": 0.02531104359941537,
+      "skip": 0.0
+    },
+    "1:3:4:cmt": {
+      "url_decode": -0.009998658931380336,
+      "normalize_case": -0.009997263125265991,
+      "remove_comments": -0.007965319532517345,
+      "normalize_whitespace": -0.009882672961787424,
+      "skip": 0.0
+    },
+    "1:3:3:cmt": {
+      "skip": 0.0,
+      "normalize_whitespace": -0.009500077025441492,
+      "normalize_case": -0.0094235199,
+      "url_decode": -0.0051,
+      "remove_comments": -0.009176456999999999
+    },
+    "0:0:2:cmt": {
+      "skip": 0.0,
+      "normalize_case": -0.009176456999999999,
+      "url_decode": -0.00959646393,
+      "remove_comments": -0.0094235199,
+      "normalize_whitespace": -0.0004026245384211348
+    },
+    "1:4:2:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.0051,
+      "remove_comments": -0.0051,
+      "normalize_case": -0.003,
+      "normalize_whitespace": -0.003
+    },
+    "0:1:2:cmt": {
+      "normalize_case": -0.0051,
+      "url_decode": -0.007599,
+      "remove_comments": -0.00657,
+      "normalize_whitespace": -0.0051,
+      "skip": 0.0
+    },
+    "0:1:1:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.0051,
+      "normalize_case": -0.003,
+      "normalize_whitespace": -0.0051,
+      "remove_comments": -0.0051
+    },
+    "0:0:5:url": {
+      "skip": 0.0,
+      "normalize_case": 0.09872655550487291,
+      "url_decode": 0.8573390472283208,
+      "remove_comments": 0.04995419515106263,
+      "normalize_whitespace": 0.08790849775602859
+    },
+    "0:0:1:cmt": {
+      "skip": 0.0,
+      "normalize_whitespace": -0.00657,
+      "url_decode": -0.0051,
+      "remove_comments": -0.003,
+      "normalize_case": -0.0051
+    },
+    "1:2:5:cmt": {
+      "skip": 0.0,
+      "normalize_case": -0.008704110349660472,
+      "url_decode": -0.009647278975669658,
+      "remove_comments": -0.008635984830235225,
+      "normalize_whitespace": 0.32561244109545756
+    },
+    "1:4:1:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003,
+      "normalize_case": -0.003,
+      "normalize_whitespace": -0.003
+    },
+    "1:2:4:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.00995252438490057,
+      "remove_comments": -0.005601453966830044,
+      "normalize_case": -0.0098022673257,
+      "normalize_whitespace": -0.009001671014292306
+    },
+    "0:1:3:cmt": {
+      "skip": 0.0,
+      "normalize_whitespace": -0.00986158712799,
+      "url_decode": -0.008986727946932865,
+      "remove_comments": -0.004248054101678208,
+      "normalize_case": -0.009717524751
+    },
+    "0:2:4:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.006064717339448885,
+      "normalize_case": -0.009988601104814629,
+      "normalize_whitespace": -0.14706062511840498,
+      "remove_comments": -0.00938292542097673
+    },
+    "1:2:3:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.009176456999999999,
+      "normalize_whitespace": -0.007599,
+      "remove_comments": -0.007599,
+      "normalize_case": -0.0083193
+    },
+    "1:3:2:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.0051,
+      "remove_comments": -0.00657,
+      "normalize_case": -0.00657,
+      "normalize_whitespace": -0.007599
+    },
+    "0:0:4:url": {
+      "skip": 0.0,
+      "url_decode": 0.052879111701112286,
+      "normalize_case": -0.0051,
+      "remove_comments": -0.003
+    },
+    "1:3:1:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.0051,
+      "normalize_case": -0.003,
+      "normalize_whitespace": -0.00657
+    },
+    "0:2:3:cmt": {
+      "normalize_case": -0.0098022673257,
+      "url_decode": -0.007599,
+      "remove_comments": -0.007599,
+      "skip": 0.0,
+      "normalize_whitespace": -0.006350737444541144
+    },
+    "0:2:2:cmt": {
+      "skip": 0.0,
+      "normalize_whitespace": -0.0051,
+      "normalize_case": -0.003,
+      "url_decode": -0.00657,
+      "remove_comments": -0.007599
+    },
+    "0:2:1:cmt": {
+      "url_decode": -0.003,
+      "remove_comments": -0.003,
+      "normalize_whitespace": -0.003,
+      "skip": 0.0,
+      "normalize_case": -0.003
+    },
+    "1:3:5:ws": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003,
+      "normalize_case": -0.0051,
+      "normalize_whitespace": -0.003
+    },
+    "1:4:4:url": {
+      "skip": 0.0,
+      "url_decode": -0.00959646393,
+      "remove_comments": -0.007599,
+      "normalize_case": -0.009903110989593001,
+      "normalize_whitespace": -0.0083193
+    },
+    "0:2:5:url": {
+      "skip": 0.0,
+      "url_decode": 0.9899999999999999,
+      "normalize_whitespace": 0.377000259,
+      "remove_comments": 0.271937889,
+      "normalize_case": 0.43826558130000004
+    },
+    "1:4:3:url": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "normalize_whitespace": -0.0051,
+      "remove_comments": -0.00657,
+      "normalize_case": -0.003
+    },
+    "1:2:2:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.00657,
+      "remove_comments": -0.003,
+      "normalize_case": -0.0051,
+      "normalize_whitespace": -0.003
+    },
+    "0:1:5:url": {
+      "normalize_case": -0.0051,
+      "url_decode": 0.4923894988340316,
+      "normalize_whitespace": -0.0083193,
+      "skip": 0.0,
+      "remove_comments": -0.00657
+    },
+    "0:1:4:url": {
+      "remove_comments": -0.00657,
+      "normalize_case": -0.0051,
+      "url_decode": -0.003,
+      "normalize_whitespace": -0.003,
+      "skip": 0.0
+    },
+    "0:1:3:url": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003,
+      "normalize_whitespace": -0.003,
+      "normalize_case": -0.003
+    },
+    "1:4:2:url": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.0051,
+      "normalize_case": -0.003,
+      "normalize_whitespace": -0.003
+    },
+    "1:4:5:ws": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.0051,
+      "normalize_case": -0.003,
+      "normalize_whitespace": -0.003
+    },
+    "0:1:5:ws": {
+      "skip": 0.0,
+      "url_decode": -0.0051,
+      "remove_comments": -0.003,
+      "normalize_case": -0.0012059514530079211,
+      "normalize_whitespace": 0.21509138032792005
+    },
+    "1:2:1:cmt": {
+      "skip": 0.0,
+      "url_decode": -0.0051,
+      "normalize_case": -0.003,
+      "remove_comments": -0.003,
+      "normalize_whitespace": -0.003
+    },
+    "1:4:1:url": {
+      "skip": 0.0,
+      "url_decode": -0.0051,
+      "remove_comments": -0.003,
+      "normalize_case": -0.003
+    },
+    "0:0:3:url": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003,
+      "normalize_case": -0.00657,
+      "normalize_whitespace": -0.0051
+    },
+    "0:1:4:ws": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003,
+      "normalize_case": 0.03671376486215181
+    },
+    "1:4:4:ws": {
+      "skip": 0.0,
+      "url_decode": -0.0051,
+      "remove_comments": -0.003,
+      "normalize_case": -0.003,
+      "normalize_whitespace": -0.003
+    },
+    "1:3:4:ws": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003
+    },
+    "0:1:2:url": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003,
+      "normalize_case": -0.003
+    },
+    "0:0:2:url": {
+      "skip": 0.0,
+      "normalize_case": -0.003,
+      "url_decode": -0.0051,
+      "remove_comments": -0.003,
+      "normalize_whitespace": -0.003
+    },
+    "1:3:3:ws": {
+      "normalize_case": -0.003,
+      "skip": 0.0
+    },
+    "1:4:2:ws": {
+      "skip": 0.0,
+      "normalize_case": -0.003,
+      "url_decode": -0.003,
+      "remove_comments": -0.003,
+      "normalize_whitespace": -0.003
+    },
+    "0:2:4:url": {
+      "skip": 0.0,
+      "url_decode": 0.9084692430000001,
+      "remove_comments": -0.003,
+      "normalize_case": -0.003
+    },
+    "0:1:3:ws": {
+      "skip": 0.0,
+      "normalize_whitespace": 0.14131503865449455
+    },
+    "0:1:1:url": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003
+    },
+    "1:4:3:ws": {
+      "normalize_whitespace": -0.003,
+      "url_decode": -0.0051,
+      "remove_comments": -0.003,
+      "normalize_case": -0.003
+    },
+    "1:4:1:ws": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003,
+      "normalize_case": -0.003
+    },
+    "0:0:2:ws": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.0051,
+      "normalize_case": -0.003,
+      "normalize_whitespace": -0.003
+    },
+    "0:0:1:url": {
+      "skip": 0.0,
+      "url_decode": -0.003,
+      "remove_comments": -0.003,
+      "normalize_case": -0.003,
+      "normalize_whitespace": -0.003
+    },
+    "0:0:1:ws": {
+      "skip": 0.0,
+      "normalize_whitespace": -0.003,
+      "url_decode": -0.003
+    },
+    "0:0:4:ws": {
+      "skip": 0.0,
+      "normalize_whitespace": -0.003,
+      "remove_comments": -0.0051,
+      "url_decode": -0.003,
+      "normalize_case": -0.003
+    },
+    "0:0:3:ws": {
+      "remove_comments": -0.003,
+      "url_decode": -0.003,
+      "normalize_case": -0.003,
+      "normalize_whitespace": -0.003,
+      "skip": 0.0
+    },
+    "0:2:3:url": {
+      "normalize_case": -0.003,
+      "url_decode": 0.297
+    },
+    "0:2:2:url": {
+      "skip": 0.0
+    }
+  }
+}
