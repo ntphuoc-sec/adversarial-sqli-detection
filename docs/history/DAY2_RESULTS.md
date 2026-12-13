@@ -5,7 +5,7 @@
 | TV1 · Data & Evaluation | Kiểm tra phân bố nhãn, trùng lặp giữa các tập và trùng đầu vào sau mã hóa CNN. Dùng chung hàm Accuracy, Precision, Recall và F1 khi huấn luyện và đánh giá. |
 | TV2 · Lead ML & Repository | Vocabulary xây từ train, padding hoặc cắt ở 200 ký tự, CNN với kernel `[1, 3, 5, 7, 9]` và lệnh huấn luyện. |
 | TV3 · Adversarial & RL | Chuẩn hóa phòng thủ offline với metadata thao tác và nhãn gốc. [Quy tắc chuẩn hóa](DAY1_ACTIONS.md) |
-| TV4 · Integration & Report | Form Streamlit nhận tham số HTTP và hiển thị nhãn cùng confidence CNN. [Cách chạy demo](../README.md#kiểm-tra-dữ-liệu-và-demo-cnn-ngày-2) |
+| TV4 · Integration & Report | Form Streamlit nhận tham số HTTP và hiển thị nhãn cùng confidence CNN. [Cách chạy demo](../../TECHNICAL.md) |
 
 Phần TV3 trong Ngày 2 dùng dữ liệu đầu vào đã có và chuẩn hóa để phân tích phòng thủ. Phương án này thay cho đầu việc tạo payload che giấu trong lịch ban đầu. Metadata ghi tên và trạng thái của mỗi thao tác. Mô hình CNN hiện vẫn dự đoán trực tiếp trên chuỗi nhập vào demo.
 

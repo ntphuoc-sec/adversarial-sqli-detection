@@ -4,10 +4,10 @@ Phước thực hiện cả bốn phần công việc trên nhánh `main`.
 
 | Vai trò | Bàn giao |
 |---|---|
-| TV1 · Data & Evaluation | Nguồn dữ liệu, thống kê hai nhãn và kiểm tra trùng lặp giữa các tập. [Nguồn và phương pháp](../data/DATASET.md) |
+| TV1 · Data & Evaluation | Nguồn dữ liệu, thống kê hai nhãn và kiểm tra trùng lặp giữa các tập. [Nguồn và phương pháp](../../data/DATASET.md) |
 | TV2 · Lead ML & Repository | Pipeline chuẩn bị dữ liệu, huấn luyện baseline và thiết lập nhánh `main`. |
 | TV3 · Adversarial & RL | Danh mục thao tác chuẩn hóa phòng thủ offline, gồm đầu vào, đầu ra và điều kiện bỏ qua. [Danh mục thao tác](DAY1_ACTIONS.md) |
-| TV4 · Integration & Report | Dashboard baseline offline và khung tài liệu. [Demo](../README.md#demo-baseline-ngày-1) · [Báo cáo](report/OUTLINE.md) · [Slide](slides/OUTLINE.md) |
+| TV4 · Integration & Report | Dashboard baseline offline và khung tài liệu. [Demo](../../TECHNICAL.md) · [Báo cáo](../report/OUTLINE.md) · [Slide](../slides/OUTLINE.md) |
 
 ## Dataset
 

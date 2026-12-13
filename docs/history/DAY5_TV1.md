@@ -10,7 +10,7 @@ Checkpoint dùng chung: `results/cnn/best.pt` trên `main`. Tập đánh giá: `
 | CNN + agent RL | 24,67% | 22,00% |
 | CNN + chuẩn hóa cố định (4 thao tác) | **34,00%** | **8,67%** |
 
-![So sánh ba phương án](images/day5_comparison.png)
+![So sánh ba phương án](../images/day5_comparison.png)
 
 ## Kiểm định McNemar (cặp, có hiệu chỉnh liên tục)
 

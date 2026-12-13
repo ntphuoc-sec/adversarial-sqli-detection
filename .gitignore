@@ -53,6 +53,9 @@ Thumbs.db
 
 # Keep reproducible experiment results. Raw corpus and archives stay local.
 /outputs/*
+!/outputs/timeline-7-ngay/
+/outputs/timeline-7-ngay/*
+!/outputs/timeline-7-ngay/timeline_phan_cong_7_ngay.xlsx
 !/outputs/phase12/
 !/outputs/phase3/
 !/outputs/phase4/

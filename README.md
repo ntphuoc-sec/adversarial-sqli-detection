@@ -1,94 +1,35 @@
-# Adversarial SQLi Detection
+# Ph?t hi?n SQL Injection b?ng CLCNN v? h?c t?ng c??ng
 
-Đồ án nghiên cứu phát hiện SQL Injection bằng Character-Level CNN và đánh giá khả năng nhận diện payload bị che giấu. Các thử nghiệm sử dụng dữ liệu công khai trong môi trường offline.
+?? ?n ??nh gi? b? ph?n lo?i SQLi tr?n d? li?u ngo?i tuy?n. [K?t qu? Table II](outputs/phase4/TABLE_II.md) so s?nh n?m m? h?nh tr?n 40.000 m?u test t? b? d? li?u t?i d?ng. C?c th? nghi?m c? d? li?u v? c?u h?nh kh?c v?i b?i b?o.
 
-## Phương pháp
+## Ch?y tr?n Windows
 
-- Baseline: character TF-IDF và Logistic Regression.
-- CNN: embedding ký tự, Conv1D đa kích thước và phân loại nhị phân.
-- Chuẩn hóa phòng thủ: môi trường từng bước dùng lại bộ chuẩn hóa có ngữ cảnh và ghi nhận thay đổi confidence của CNN.
-
-Dữ liệu gồm `payload,label`, với `0` là benign và `1` là SQLi. Vocabulary chỉ xây dựng từ tập train; chuỗi được cắt hoặc padding tới 200 ký tự mặc định. Checkpoint được chọn theo F1 trên validation.
-
-## Cài đặt và sử dụng
+D?ng Python 3.9 64-bit v? m? PowerShell t?i th? m?c g?c.
 
 ```powershell
-py -m venv .venv
+py -3.9 -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python -m unittest discover -s tests
+.\run_demo.cmd
 ```
 
-Ba tập dữ liệu chuẩn có sẵn trong `data/processed/`. Để huấn luyện lại, chạy:
+Xem [h??ng d?n k? thu?t](TECHNICAL.md) ?? ki?m tra m?i tr??ng v? s? d?ng t?ng tab. C? th? d?ng c?c checkpoint ?i k?m ngay sau khi c?i ??t. ?? hu?n luy?n l?i, c?n chu?n b? d? li?u theo h??ng d?n t?ng giai ?o?n.
 
-```powershell
-.\.venv\Scripts\python -m src.models.train_baseline
-.\.venv\Scripts\python -m src.models.train_cnn --epochs 5 --batch-size 64
-.\.venv\Scripts\python -m src.evaluation.evaluate_cnn
-```
+## B?n ?? th? nghi?m
 
-Sử dụng mô hình đã huấn luyện:
+| Ph?m vi | Ph??ng ph?p | K?t qu? |
+|---|---|---|
+| Giai ?o?n 1?2 | [D? li?u, CLCNN v? Confidence Penalty](docs/CLCNN_PHASE12.md) | [H?nh 6 v? ma tr?n nh?m l?n](outputs/phase12/RESULTS.md) |
+| Giai ?o?n 3 | [Double DQN](docs/PHASE3.md) | [Ch? s?](outputs/phase3/metrics.json) |
+| Giai ?o?n 4 | [ANN, LSTM v? TextCNN](docs/PHASE4.md) | [T?ng l?n ch?y](outputs/phase4/runs.csv) |
+| CNN g?c | [Q-learning Ng?y 5](docs/history/DAY5_RESULTS.md) | [Nh?t k? ??nh gi?](results/day5_rl_eval.json) |
 
-```python
-from src.models.predict_cnn import CNNPredictor
-predictor = CNNPredictor('results/cnn/best.pt')
-print(predictor.predict("' OR 1=1 --"))
-```
+Tab **Ph?n lo?i** d?ng CNN g?c. Ch?n **?i?n m?u benign Ng?y 5** r?i **Ph?n lo?i** ?? ki?m tra policy tr?n m?u 0-008. T?p ??nh gi? Ng?y 5 g?m 300 m?u t? validation v? ???c ph?n t?ch ri?ng. Tab **Double DQN** d?ng checkpoint c?a giai ?o?n 3.
 
-Kết quả gồm `label` và `sqli_confidence`, là điểm softmax của lớp SQLi, chưa được hiệu chỉnh xác suất.
+## C?u tr?c d? ?n
 
-## Demo baseline Ngày 1
-
-Sau khi chạy `src.models.train_baseline`, dùng các lệnh dưới đây để tạo dashboard và mở file HTML trên trình duyệt.
-
-```powershell
-.\.venv\Scripts\python -m app.day1_demo
-Invoke-Item results/day1_demo.html
-```
-
-Dashboard đọc metric và ma trận nhầm lẫn của lần huấn luyện baseline gần nhất trong `results/`. Xem [bàn giao Ngày 1](docs/DAY1_RESULTS.md) để kiểm tra dữ liệu, kết quả và tài liệu từng vai trò.
-
-## Kiểm tra dữ liệu và demo CNN Ngày 2
-
-Sau khi chuẩn bị dữ liệu và huấn luyện CNN, chạy kiểm tra dữ liệu và mở ứng dụng Streamlit cục bộ.
-
-```powershell
-.\.venv\Scripts\python -m src.data.audit_splits
-.\.venv\Scripts\python -m streamlit run app/cnn_demo.py --server.address 127.0.0.1 --browser.gatherUsageStats false
-```
-
-Kiểm tra dữ liệu ghi số mẫu theo nhãn và số giá trị trùng giữa các tập vào `results/day2_data_audit.json`. Demo đọc `results/cnn/best.pt`, nhận giá trị tham số HTTP và hiển thị nhãn dự đoán cùng confidence SQLi. Xem [bàn giao Ngày 2](docs/DAY2_RESULTS.md).
-
-## Đánh giá CNN Ngày 3
-
-```powershell
-.\.venv\Scripts\python -m src.evaluation.evaluate_cnn --figure results/cnn/test_confusion_matrix.png
-.\.venv\Scripts\python -m src.evaluation.check_normalization
-```
-
-Trong demo, chọn **Kiểm tra hai mẫu có nhãn từ tập test** để xem nhãn thực, nhãn dự đoán và confidence CNN. Chuẩn bị `data/processed/test.csv` để dùng chức năng này. Xem [bàn giao Ngày 3](docs/DAY3_RESULTS.md).
-
-## Môi trường RL và demo Ngày 4
-
-Để bắt đầu Ngày 5 từ bản clone mới, dùng checkpoint CNN tại `results/cnn/best.pt` và ba tập chuẩn trong `data/processed/`. Xem [bàn giao Ngày 4](docs/DAY4_RESULTS.md#bàn-giao-cho-ngày-5) để biết các báo cáo đã có và phần dữ liệu còn thiếu cho T14.
-
-```powershell
-.\.venv\Scripts\python -m src.evaluation.evaluate_confidence
-.\.venv\Scripts\python -m unittest discover -s tests -v
-.\.venv\Scripts\python -m streamlit run app/cnn_demo.py --server.address 127.0.0.1 --browser.gatherUsageStats false
-```
-
-Trong **Nhật ký chuẩn hóa phòng thủ**, chọn **Chạy mẫu đối chứng** để xem văn bản trước/sau, các thao tác và reward của một lượt chuẩn hóa cố định. Lệnh đánh giá ghi phân bố confidence, chỉ số mẫu demo, ca bỏ sót và nhật ký đối chứng vào `results/day4_confidence.json`.
-
-Để xem bảng so sánh và action log của agent trong **Nhật ký action agent RL**, tạo tập adversarial và chạy đánh giá policy:
-
-```powershell
-.\.venv\Scripts\python -m src.rl.build_adversarial_set
-.\.venv\Scripts\python -m src.rl.train_policy
-```
-
-Demo đọc `results/day5_rl_eval.json`, hiển thị so sánh CNN gốc / CNN + skip / CNN + agent, payload trước/sau, confidence và reward từng bước. Episode `1-017` được chọn mặc định nếu có; nếu chưa tạo kết quả, giao diện hiển thị hướng dẫn chạy lệnh.
-
-`NormalizationEnvironment` nhận `CNNPredictor.predict`, đầu vào và ngữ cảnh URL/SQLite nếu nguồn dữ liệu xác nhận. Lượt thông thường mở khi confidence ban đầu thuộc `[0.4, 0.6]`. Đọc `observation` và `stop_reason` trước khi gọi `step(action)`. Mỗi bước trả về một `Transition` gồm trạng thái, văn bản trước/sau, reward và lý do dừng. Xem [đặc tả và bàn giao Ngày 4](docs/DAY4_RESULTS.md).
-
-## Cấu trúc
-
-`src/data/` xử lý dữ liệu. `src/models/` chứa mô hình. `src/evaluation/` đánh giá mô hình. `src/rl/` chứa môi trường chuẩn hóa phòng thủ. `app/` chứa demo. Git lưu ba tập CSV chuẩn, checkpoint CNN và các báo cáo bàn giao trong `results/day4/`. Xem [nguồn và cách tái tạo dữ liệu](data/DATASET.md).
+- `src/data/`, `src/models/`, `src/rl/` v? `src/evaluation/` ch?a m? x? l? d? li?u, m? h?nh, h?c t?ng c??ng v? ??nh gi?.
+- `app/` ch?a giao di?n Streamlit v? c?c t?i nguy?n ??i ch?ng. `tests/` ki?m tra m? h?nh, s? li?u v? giao di?n.
+- [D? li?u](data/DATASET.md) v? `results/` ph?c v? CNN g?c. `outputs/phase*/` l?u k?t qu? c?a c?c giai ?o?n t?i hi?n.
+- `scripts/` ch?a c?ng c? ??ng g?i t?y ch?n.
+- [K? ho?ch v? gi?i h?n](docs/KE_HOACH_HOAN_THIEN.md) theo d?i c?c m?c c?n thi?u. [Nh?t k? nh?m](docs/history/) ghi l?i c?c phi?n b?n tr??c.

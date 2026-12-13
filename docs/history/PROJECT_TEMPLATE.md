@@ -13,15 +13,15 @@
 
 ## 2. Đầu ra bắt buộc
 
-- [ ] Mã nguồn chạy được từ đầu đến cuối.
-- [ ] Dataset đã được mô tả và chia train/validation/test.
-- [ ] Baseline và Character-Level CNN có metric Accuracy, Precision, Recall, F1.
+- [x] Mã nguồn chạy được từ đầu đến cuối.
+- [x] Dataset đã được mô tả và chia train/validation/test.
+- [x] Baseline và Character-Level CNN có metric Accuracy, Precision, Recall, F1.
 - [ ] Tập SQLi bị obfuscate dùng trong kiểm thử offline.
-- [ ] Mô-đun RL de-obfuscation bản rút gọn.
-- [ ] Demo nhập payload và hiển thị kết quả/confidence/action RL.
-- [ ] Slide thuyết trình.
-- [ ] Báo cáo PDF/Word ngắn.
-- [ ] Video demo dự phòng.
+- [x] Mô-đun RL de-obfuscation bản rút gọn.
+- [x] Demo nhập payload và hiển thị kết quả/confidence/action RL.
+- [x] Slide thuyết trình.
+- [x] Báo cáo PDF/Word ngắn.
+- [x] Video demo dự phòng.
 
 ## 3. Quy tắc chung
 
@@ -51,12 +51,12 @@
 
 **Mục tiêu:** có mô hình phát hiện SQLi chính.
 
-- [ ] Tạo character vocabulary và hàm padding/truncation, ban đầu dùng `max_length = 200`.
-- [ ] Xây Character-Level CNN: Embedding, Conv1D đa tỉ lệ `[1, 3, 5, 7, 9]`, pooling, classifier.
-- [ ] Train CLCNN và lưu cấu hình thí nghiệm.
-- [ ] Đánh giá trên test set: Accuracy, Precision, Recall, F1, confusion matrix.
-- [ ] So sánh baseline và CLCNN bằng một bảng/biểu đồ.
-- [ ] Xuất hàm `predict(payload)` trả về nhãn và confidence SQLi.
+- [x] Tạo character vocabulary và hàm padding/truncation, ban đầu dùng `max_length = 200`.
+- [x] Xây Character-Level CNN: Embedding, Conv1D đa tỉ lệ `[1, 3, 5, 7, 9]`, pooling, classifier.
+- [x] Train CLCNN và lưu cấu hình thí nghiệm.
+- [x] Đánh giá trên test set: Accuracy, Precision, Recall, F1, confusion matrix.
+- [x] So sánh baseline và CLCNN bằng một bảng/biểu đồ.
+- [x] Xuất hàm `predict(payload)` trả về nhãn và confidence SQLi.
 
 **Điều kiện hoàn thành:** CLCNN chạy được và confidence được sử dụng được bởi các module khác.
 
@@ -67,7 +67,7 @@
 - [ ] Viết phép biến đổi offline: chuẩn hóa case, whitespace, comment, URL encoding/decoding, toán tử tương đương.
 - [ ] Sinh các phiên bản obfuscate của SQLi trong test set.
 - [ ] Lưu metadata: payload gốc, payload biến đổi, loại biến đổi, số bước, nhãn.
-- [ ] Chạy CLCNN trên adversarial test set.
+- [x] Chạy CLCNN trên adversarial test set.
 - [ ] Vẽ Recall theo từng loại obfuscation và theo số mutation.
 
 **Điều kiện hoàn thành:** có ít nhất một trường hợp CLCNN kém hơn trên dữ liệu obfuscate so với test set chuẩn.
@@ -76,12 +76,12 @@
 
 **Mục tiêu:** hiện thực bản rút gọn của RL phòng thủ.
 
-- [ ] State: confidence/logit hoặc hidden feature của CLCNN.
+- [x] State: confidence/logit hoặc hidden feature của CLCNN.
 - [ ] Action: `remove_comments`, `url_decode`, `normalize_case`, `normalize_whitespace`, `replace_operator`, `skip`.
-- [ ] Reward: tăng nếu confidence SQLi tăng; thưởng khi nhận diện đúng; phạt action không hiệu quả và vòng lặp quá dài.
-- [ ] RL chỉ chạy khi confidence của CLCNN thuộc khoảng bất định, ví dụ `[0.4, 0.6]`.
-- [ ] Giới hạn một episode tối đa 5 action.
-- [ ] So sánh Recall của CLCNN và CLCNN+RL trên adversarial test set.
+- [x] Reward: tăng nếu confidence SQLi tăng; thưởng khi nhận diện đúng; phạt action không hiệu quả và vòng lặp quá dài.
+- [x] RL chỉ chạy khi confidence của CLCNN thuộc khoảng bất định, ví dụ `[0.4, 0.6]`.
+- [x] Giới hạn một episode tối đa 5 action.
+- [x] So sánh Recall của CLCNN và CLCNN+RL trên adversarial test set.
 
 **Điều kiện hoàn thành:** demo được ít nhất một payload mà RL đưa confidence SQLi theo hướng đúng hoặc ghi nhận trung thực trường hợp RL chưa cải thiện.
 
@@ -89,12 +89,14 @@
 
 **Mục tiêu:** có sản phẩm trình diễn ổn định.
 
-- [ ] Làm UI bằng Streamlit hoặc API bằng FastAPI.
-- [ ] Demo hiển thị payload, nhãn, confidence CLCNN, RL có được gọi không, action đã dùng, kết quả cuối và latency.
-- [ ] Thử adversarial training một vòng nếu còn thời gian.
-- [ ] Chạy ít nhất 1.000 request để đo latency trung bình và P95 nếu có thể.
-- [ ] Lưu ảnh biểu đồ và bảng kết quả vào `docs/`.
-- [ ] Quay video demo dự phòng dài 3-5 phút.
+- [x] Làm UI bằng Streamlit hoặc API bằng FastAPI.
+- [x] Demo hiển thị payload, nhãn, confidence CLCNN, RL có được gọi không, action đã dùng, kết quả cuối và latency.
+- [x] Thử fine-tune FGM một epoch trên trọng số embedding. [Metric trước/sau](../finetune_metrics.json).
+- [x] Chạy ít nhất 1.000 request để đo latency trung bình và P95 nếu có thể.
+- [x] Lưu ảnh biểu đồ và bảng kết quả vào `docs/`.
+- [x] Quay video demo dự phòng dài 3-5 phút.
+
+Xem [bàn giao Ngày 6](DAY6_RESULTS.md) để mở báo cáo, slide, video và nhật ký kiểm thử.
 
 **Điều kiện hoàn thành:** người không viết code vẫn chạy được demo bằng README.
 
@@ -102,9 +104,9 @@
 
 **Mục tiêu:** bảo vệ được toàn bộ quyết định kỹ thuật và kết quả.
 
-- [ ] Hoàn thành slide theo thứ tự: vấn đề → mục tiêu → phương pháp → dataset → kết quả → demo → giới hạn → kết luận.
-- [ ] Hoàn thành báo cáo 8-12 trang.
-- [ ] Chuẩn bị phần trình bày và câu hỏi cho từng phần của đồ án.
+- [x] Hoàn thành slide theo thứ tự: vấn đề → mục tiêu → phương pháp → dataset → kết quả → demo → giới hạn → kết luận.
+- [x] Hoàn thành báo cáo 8-12 trang.
+- [x] Chuẩn bị phần trình bày và câu hỏi cho từng phần của đồ án.
 - [ ] Chạy thử demo trên máy dùng để báo cáo.
 - [ ] Chuẩn bị video demo, source code và PDF trên USB/cloud.
 
@@ -121,10 +123,11 @@
 
 | Mô hình | Test chuẩn: Accuracy | Precision | Recall | F1 | Recall adversarial | Latency trung bình |
 |---|---:|---:|---:|---:|---:|---:|
-| Baseline | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| CLCNN | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| CLCNN + RL | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| CLCNN + RL + adversarial training (nếu có) | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Baseline | 99,90% | 100% | 99,72% | 99,86% | Chưa đo | Chưa đo |
+| CLCNN | 100% | 100% | 100% | 100% | 22,00% | 3,89 ms với cổng, 0 lượt RL |
+| CLCNN + RL Ngày 5 | 100% | 100% | 100% | 100% | 24,67% | Chưa đo riêng lượt có RL |
+| CLCNN + luật cố định trong vùng bất định | 100% | 100% | 100% | 100% | 34,00% | Chưa đo |
+| CLCNN sau fine-tune FGM | 100% | 100% | 100% | 100% | Chưa đo | Chưa đo |
 
 ## 7. Kịch bản demo
 
@@ -134,13 +137,15 @@
 4. Kích hoạt RL: UI hiển thị action de-obfuscation và prediction cuối.
 5. Mở bảng/biểu đồ so sánh Recall trước và sau RL.
 
+Xem [kịch bản bảo vệ đã diễn tập bằng phần mềm](../BAO_VE.md). Các mục chưa đánh dấu ở giai đoạn C phản ánh kế hoạch ban đầu. Bản bàn giao có bảng kết quả Ngày 5 theo nhóm kỹ thuật; thiếu các tệp mẫu và log gốc cần để kiểm tra lại từng lượt.
+
 ## 8. Checklist trước khi nộp
 
-- [ ] `README.md` hướng dẫn cài đặt và chạy demo.
+- [x] `README.md` hướng dẫn cài đặt và chạy demo.
 - [ ] Không có secrets, dataset thô, checkpoint hoặc file tạm trong Git.
 - [ ] Model và demo chạy lại được từ một máy sạch.
 - [ ] Tất cả biểu đồ có tiêu đề, đơn vị và nhãn rõ ràng.
-- [ ] Bảng kết quả có mô tả dataset/test condition.
-- [ ] Slide không khẳng định kết quả chưa đo được.
+- [x] Bảng kết quả có mô tả dataset/test condition.
+- [x] Slide không khẳng định kết quả chưa đo được.
 - [ ] Giải thích được pipeline từ input đến output.
 - [ ] Có backup source, báo cáo, slide và video demo.

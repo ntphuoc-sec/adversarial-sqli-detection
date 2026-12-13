@@ -47,4 +47,4 @@ if ((Get-FileHash -Algorithm SHA256 $destination).Hash -ne $expected) {
 
 Script dùng seed 42, tỷ lệ 60/20/20 và chia theo nhãn. Lệnh trên ghi bản tái tạo vào `tmp/recreated-data/`. Bản bàn giao dùng pandas 2.2.3, scikit-learn 1.6.1 và xuống dòng CRLF.
 
-Xem [bàn giao Ngày 4](../docs/DAY4_RESULTS.md#bàn-giao-cho-ngày-5) để biết phạm vi sử dụng của ba tập chuẩn và yêu cầu dữ liệu T14.
+Xem [bàn giao Ngày 4](../docs/history/DAY4_RESULTS.md#bàn-giao-cho-ngày-5) để biết phạm vi sử dụng của ba tập chuẩn và yêu cầu dữ liệu T14.
