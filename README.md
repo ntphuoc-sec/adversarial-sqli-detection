@@ -1,10 +1,10 @@
-# Ph?t hi?n SQL Injection b?ng CLCNN v? h?c t?ng c??ng
+Phát hiện SQL Injection bằng CLCNN và học tăng cường
 
-?? ?n ??nh gi? b? ph?n lo?i SQLi tr?n d? li?u ngo?i tuy?n. [K?t qu? Table II](outputs/phase4/TABLE_II.md) so s?nh n?m m? h?nh tr?n 40.000 m?u test t? b? d? li?u t?i d?ng. C?c th? nghi?m c? d? li?u v? c?u h?nh kh?c v?i b?i b?o.
+Đồ án đánh giá bộ phân loại SQLi trên dữ liệu ngoại tuyến. [Kết quả Table II](outputs/phase4/TABLE_II.md) so sánh năm mô hình trên 40.000 mẫu test từ bộ dữ liệu tái dựng. Các thí nghiệm có dữ liệu và cấu hình khác với bài báo.
 
-## Ch?y tr?n Windows
+## Chạy trên Windows
 
-D?ng Python 3.9 64-bit v? m? PowerShell t?i th? m?c g?c.
+Dùng Python 3.9 64-bit và mở PowerShell tại thư mục gốc.
 
 ```powershell
 py -3.9 -m venv .venv
@@ -13,23 +13,23 @@ py -3.9 -m venv .venv
 .\run_demo.cmd
 ```
 
-Xem [h??ng d?n k? thu?t](TECHNICAL.md) ?? ki?m tra m?i tr??ng v? s? d?ng t?ng tab. C? th? d?ng c?c checkpoint ?i k?m ngay sau khi c?i ??t. ?? hu?n luy?n l?i, c?n chu?n b? d? li?u theo h??ng d?n t?ng giai ?o?n.
+Xem [hướng dẫn kỹ thuật](TECHNICAL.md) để kiểm tra môi trường và sử dụng từng tab. Có thể dùng các checkpoint đi kèm ngay sau khi cài đặt. Để huấn luyện lại, cần chuẩn bị dữ liệu theo hướng dẫn từng giai đoạn.
 
-## B?n ?? th? nghi?m
+## Bản đồ thí nghiệm
 
-| Ph?m vi | Ph??ng ph?p | K?t qu? |
+| Phạm vi | Phương pháp | Kết quả |
 |---|---|---|
-| Giai ?o?n 1?2 | [D? li?u, CLCNN v? Confidence Penalty](docs/CLCNN_PHASE12.md) | [H?nh 6 v? ma tr?n nh?m l?n](outputs/phase12/RESULTS.md) |
-| Giai ?o?n 3 | [Double DQN](docs/PHASE3.md) | [Ch? s?](outputs/phase3/metrics.json) |
-| Giai ?o?n 4 | [ANN, LSTM v? TextCNN](docs/PHASE4.md) | [T?ng l?n ch?y](outputs/phase4/runs.csv) |
-| CNN g?c | [Q-learning Ng?y 5](docs/history/DAY5_RESULTS.md) | [Nh?t k? ??nh gi?](results/day5_rl_eval.json) |
+| Giai đoạn 1–2 | [Dữ liệu, CLCNN và Confidence Penalty](docs/CLCNN_PHASE12.md) | [Hình 6 và ma trận nhầm lẫn](outputs/phase12/RESULTS.md) |
+| Giai đoạn 3 | [Double DQN](docs/PHASE3.md) | [Chỉ số](outputs/phase3/metrics.json) |
+| Giai đoạn 4 | [ANN, LSTM và TextCNN](docs/PHASE4.md) | [Từng lần chạy](outputs/phase4/runs.csv) |
+| CNN gốc | [Q-learning Ngày 5](docs/history/DAY5_RESULTS.md) | [Nhật ký đánh giá](results/day5_rl_eval.json) |
 
-Tab **Ph?n lo?i** d?ng CNN g?c. Ch?n **?i?n m?u benign Ng?y 5** r?i **Ph?n lo?i** ?? ki?m tra policy tr?n m?u 0-008. T?p ??nh gi? Ng?y 5 g?m 300 m?u t? validation v? ???c ph?n t?ch ri?ng. Tab **Double DQN** d?ng checkpoint c?a giai ?o?n 3.
+Tab **Phân loại** dùng CNN gốc. Chọn **Điền mẫu benign Ngày 5** rồi **Phân loại** để kiểm tra policy trên mẫu 0-008. Tập đánh giá Ngày 5 gồm 300 mẫu từ validation và được phân tích riêng. Tab **Double DQN** dùng checkpoint của giai đoạn 3.
 
-## C?u tr?c d? ?n
+## Cấu trúc dự án
 
-- `src/data/`, `src/models/`, `src/rl/` v? `src/evaluation/` ch?a m? x? l? d? li?u, m? h?nh, h?c t?ng c??ng v? ??nh gi?.
-- `app/` ch?a giao di?n Streamlit v? c?c t?i nguy?n ??i ch?ng. `tests/` ki?m tra m? h?nh, s? li?u v? giao di?n.
-- [D? li?u](data/DATASET.md) v? `results/` ph?c v? CNN g?c. `outputs/phase*/` l?u k?t qu? c?a c?c giai ?o?n t?i hi?n.
-- `scripts/` ch?a c?ng c? ??ng g?i t?y ch?n.
-- [K? ho?ch v? gi?i h?n](docs/KE_HOACH_HOAN_THIEN.md) theo d?i c?c m?c c?n thi?u. [Nh?t k? nh?m](docs/history/) ghi l?i c?c phi?n b?n tr??c.
+- `src/data/`, `src/models/`, `src/rl/` và `src/evaluation/` chứa mã xử lý dữ liệu, mô hình, học tăng cường và đánh giá.
+- `app/` chứa giao diện Streamlit và các tài nguyên đối chứng. `tests/` kiểm tra mô hình, số liệu và giao diện.
+- [Dữ liệu](data/DATASET.md) và `results/` phục vụ CNN gốc. `outputs/phase*/` lưu kết quả của các giai đoạn tái hiện.
+- `scripts/` chứa công cụ đóng gói tùy chọn.
+- [Kế hoạch và giới hạn](docs/KE_HOACH_HOAN_THIEN.md) theo dõi các mục còn thiếu. [Nhật ký nhóm](docs/history/) ghi lại các phiên bản trước.
