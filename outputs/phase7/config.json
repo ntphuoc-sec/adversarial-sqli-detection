@@ -1,0 +1,41 @@
+{
+  "sha256": {
+    "train": "e2ab426d55dc02ea58521ede2dda93f6de80bf339277d73daff44b1ffd79c6c5",
+    "val": "4a05a4a439e2bdda88a9b20f8c8b9fe89ad3b14e8c047ae5e99ce44c85253dee",
+    "test": "204c8c325fda2d3785ed5da0d764076f208f92984ff8f737ec2d5b67948d28af"
+  },
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "cells": {
+    "A": [
+      false,
+      0.0
+    ],
+    "B": [
+      true,
+      0.0
+    ],
+    "C": [
+      false,
+      0.3
+    ],
+    "D": [
+      true,
+      0.3
+    ]
+  },
+  "epochs": 1,
+  "batch": 64,
+  "optimizer": "AdamW",
+  "lr": 0.0002,
+  "weight_decay": 0.01,
+  "calibration_seed": 42,
+  "calibration_rows": 4096,
+  "selection": "fixed epoch 1",
+  "threads": 4,
+  "torch": "2.2.2+cpu",
+  "model_sha256": "b4728556ffd59b9314c441035e5417dd3eb3f4ccb95b2f8b5a1f5142460a55ba"
+}

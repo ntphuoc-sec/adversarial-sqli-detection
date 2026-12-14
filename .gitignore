@@ -70,3 +70,7 @@ Thumbs.db
 !/outputs/phase5/*/raw.pt
 !/outputs/phase5/*/calibrated.pt
 !/outputs/phase5/*/ddqn/best.pt
+!/outputs/phase6/
+!/outputs/phase7/
+!/outputs/phase7/*.pt
+!/outputs/phase8/

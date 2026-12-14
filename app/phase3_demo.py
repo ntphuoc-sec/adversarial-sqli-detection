@@ -1,4 +1,4 @@
-"""Separate panel for the aggregate-corpus model. Never replace the legacy CNN."""
+"""Main classifier for the reconstructed corpus."""
 import json
 import pickle
 from pathlib import Path
@@ -31,7 +31,9 @@ def show_phase3():
             options = {"Giai đoạn 3 · Trước hiệu chỉnh": None}
             options.update({f"Giai đoạn 5 · Sau hiệu chỉnh · Seed {r['seed']}": r
                             for r in summary["rows"]})
-            expected = options[st.selectbox("Cặp mô hình", list(options), key="phase5_model")]
+            expected = options[st.selectbox("Cặp mô hình", list(options), index=int(len(options)>1),
+                                            key="phase5_model",
+                                            on_change=lambda: st.session_state.pop("ddqn_result", None))]
         if expected:
             folder = PHASE5/str(expected["seed"])
             cnn, run, chart = folder/"calibrated.pt", folder/"ddqn", PHASE5/"comparison.png"
@@ -50,6 +52,7 @@ def show_phase3():
             st.warning("Policy đã thay đổi từ lần đánh giá. Cần kiểm tra lại trước khi trình diễn.")
             return
         model = load_hybrid(cnn, agent, hashes)
+        st.caption("Điểm SQLi từ 40% đến 60% sẽ chuyển sang Double DQN. Ngoài khoảng này, CLCNN quyết định trực tiếp.")
         with st.form("phase3_classify"):
             text = st.text_area("Văn bản cần phân loại bằng Double DQN", key="ddqn_text",
                                 placeholder="Ví dụ: laptop")
@@ -87,4 +90,4 @@ def show_phase3():
         if chart.is_file():
             st.image(str(chart))
     except (OSError, KeyError, ValueError, RuntimeError, TypeError, EOFError, pickle.UnpicklingError):
-        st.warning("Không nạp được bộ tệp giai đoạn 3. Các tab còn lại vẫn sử dụng được.")
+        st.warning("Không nạp được cặp CLCNN và Double DQN đã chọn. Các tab khác vẫn sử dụng được.")

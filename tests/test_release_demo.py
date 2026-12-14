@@ -7,6 +7,10 @@ from streamlit.testing.v1 import AppTest
 from app.demo_inference import classify, read_policy
 
 
+def tab(ui, label):
+    return next(t for t in ui.tabs if t.label == label)
+
+
 class ReleaseDemoTests(unittest.TestCase):
     def test_day5_bundle(self):
         import hashlib
@@ -45,7 +49,7 @@ class ReleaseDemoTests(unittest.TestCase):
     def test_manual_history_and_reset(self):
         root = Path(__file__).resolve().parents[1]
         ui = AppTest.from_file(str(root / "app/cnn_demo.py"), default_timeout=60).run()
-        self.assertEqual(len(ui.tabs[4].table), 5)
+        self.assertEqual(len(tab(ui, "So sánh mô hình").table), 5)
 
         def click(label):
             next(b for b in ui.button if b.label == label).click().run()
@@ -53,25 +57,25 @@ class ReleaseDemoTests(unittest.TestCase):
 
         click("Phân loại")
         self.assertTrue(any("Hãy nhập" in w.value for w in ui.warning))
-        ui.text_area[0].input("laptop")
+        ui.text_area(key="payload").input("laptop")
         click("Phân loại")
         self.assertEqual(ui.metric[0].value, "Benign")
         self.assertEqual(len(ui.dataframe[0].value), 1)
         click("Kiểm tra hai mẫu có nhãn từ tập test")
-        self.assertEqual(len(ui.table[0].value), 2)
+        self.assertEqual(len(tab(ui, "Kiểm tra đối chứng").table[0].value), 2)
         click("Chạy mẫu đối chứng")
         self.assertEqual(ui.metric[0].value, "Benign")
         self.assertEqual(len(ui.dataframe[0].value), 1)
-        ui.text_area[0].input("a" * 201)
+        ui.text_area(key="payload").input("a" * 201)
         click("Phân loại")
         self.assertTrue(any("200 ký tự" in w.value for w in ui.warning))
         self.assertEqual(len(ui.dataframe[0].value), 2)
         click("Xóa dữ liệu phiên")
-        self.assertFalse(ui.tabs[0].metric)
-        self.assertFalse(ui.tabs[1].metric)
+        self.assertFalse(tab(ui, "Phân loại").metric)
+        self.assertFalse(tab(ui, "Kiểm tra đối chứng").metric)
         self.assertFalse(ui.dataframe)
-        self.assertFalse(ui.tabs[1].table)
-        self.assertEqual(ui.text_area[0].value, "")
+        self.assertFalse(tab(ui, "Kiểm tra đối chứng").table)
+        self.assertEqual(ui.text_area(key="payload").value, "")
 
     def test_offline_policy_in_manual_form(self):
         from unittest.mock import patch
@@ -116,9 +120,9 @@ class ReleaseDemoTests(unittest.TestCase):
         button = next(b for b in ui.button if b.label == "Chạy agent RL trên mẫu danh mục")
         button.click().run()
         self.assertFalse(ui.exception)
-        self.assertEqual(ui.tabs[0].code[-2].value, episode["transitions"][0]["payload_before"])
-        self.assertEqual(ui.tabs[0].code[-1].value.strip(), episode["transitions"][-1]["payload_after"].strip())
-        self.assertEqual(ui.tabs[0].metric[-1].value, f"{episode['confidence_before']:.2%}")
+        self.assertEqual(tab(ui, "Phân loại").code[-2].value, episode["transitions"][0]["payload_before"])
+        self.assertEqual(tab(ui, "Phân loại").code[-1].value.strip(), episode["transitions"][-1]["payload_after"].strip())
+        self.assertEqual(tab(ui, "Phân loại").metric[-1].value, f"{episode['confidence_before']:.2%}")
         actions = " → ".join(step["action"] for step in episode["transitions"])
         self.assertTrue(any(actions in item.value for item in ui.markdown))
         self.assertTrue(any(f"Benign · Điểm SQLi {episode['confidence_after']:.2%}" in item.value

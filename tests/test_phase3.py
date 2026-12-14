@@ -95,12 +95,12 @@ class PhaseThreeTests(unittest.TestCase):
 
     def test_tab(self):
         ui = AppTest.from_file(str(ROOT/"app/cnn_demo.py"), default_timeout=60).run()
-        self.assertEqual(ui.tabs[-1].label, "Double DQN")
+        self.assertEqual(ui.tabs[0].label, "Double DQN")
         ui.text_area(key="ddqn_text").input("laptop")
         next(b for b in ui.button if b.label == "Chạy CLCNN + Double DQN").click().run()
         self.assertFalse(ui.exception)
         self.assertIn(ui.session_state["ddqn_result"][1]["label"], (0, 1))
-        self.assertEqual(len(ui.tabs[-1].table), 1)
+        self.assertEqual(len(ui.tabs[0].table), 1)
 
     def test_episode_totals(self):
         test = json.loads((RUN/"metrics.json").read_text())["test"]

@@ -23,9 +23,12 @@ Xem [hướng dẫn kỹ thuật](TECHNICAL.md) để kiểm tra môi trường 
 | Giai đoạn 3 | [Double DQN](docs/PHASE3.md) | [Chỉ số](outputs/phase3/metrics.json) |
 | Giai đoạn 4 | [ANN, LSTM và TextCNN](docs/PHASE4.md) | [Từng lần chạy](outputs/phase4/runs.csv) |
 | Giai đoạn 5 | [Hiệu chỉnh BatchNorm và đánh giá Double DQN](docs/PHASE5.md) | [So sánh ba seed](outputs/phase5/comparison.png) |
+| Giai đoạn 6 | [Đối chiếu Table III–VI và Figure 7–9](docs/PHASE6.md) | [Phân bố quyết định RL](outputs/phase6/actions.png) |
+| Giai đoạn 7 | [Attention × Confidence Penalty](docs/PHASE7.md) | [So sánh bốn cấu hình trên ba seed](outputs/phase7/interaction.png) |
+| Giai đoạn 8 | [Demo và độ trễ theo nhánh](docs/PHASE8.md) | [Số đo CPU](outputs/phase8/latency.json) |
 | CNN gốc | [Q-learning Ngày 5](docs/history/DAY5_RESULTS.md) | [Nhật ký đánh giá](results/day5_rl_eval.json) |
 
-Tab **Phân loại** dùng CNN gốc. Chọn **Điền mẫu benign Ngày 5** rồi **Phân loại** để kiểm tra policy trên mẫu 0-008. Tập đánh giá Ngày 5 gồm 300 mẫu từ validation. Tab **Double DQN** dùng bộ dữ liệu tái dựng và có thể chuyển giữa giai đoạn 3 và 5.
+Tab **Double DQN** mở đầu với cặp mô hình đã hiệu chỉnh seed 42. Xem quyết định trên mẫu có nhãn tại **Phân nhánh và độ trễ**. Tab **Attention × λ** chạy bốn cấu hình trên cùng đầu vào. Để dùng lại mẫu 0-008, vào **CNN gốc → Phân loại** và chọn **Điền mẫu benign Ngày 5**.
 
 ## Cấu trúc dự án
 

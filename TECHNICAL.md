@@ -4,9 +4,9 @@ Trong tab **Double DQN**, chọn **Cặp mô hình** để chuyển giữa giai 
 
 Tab **Table II** hiển thị ba baseline học máy và đối chiếu với CLCNN, Double DQN trên cùng tập test. Xem [cấu hình và cách đọc số liệu](docs/PHASE4.md).
 
-Tab **Double DQN** chạy cặp CLCNN và RNN của giai đoạn 3. Xem [hướng dẫn và kết quả](docs/PHASE3.md). Tab **Phân loại** vẫn dùng các policy cũ để đối chiếu.
+Tab đầu **Double DQN** mặc định dùng seed 42 đã hiệu chỉnh. Nhập `laptop` rồi bấm **Chạy CLCNN + Double DQN**. Đổi cặp mô hình sẽ xóa kết quả cũ.
 
-Thí nghiệm CLCNN mới dùng thư mục và checkpoint riêng. Xem `docs/CLCNN_PHASE12.md` trong kho dự án. Gói demo cũ tiếp tục dùng mô hình đã được kiểm thử với policy đi kèm.
+Mở **Phân nhánh và độ trễ** để đối chiếu mẫu có nhãn từ nhật ký đã lưu. Trong **Attention × λ**, chọn seed và nhập cùng một giá trị để chạy bốn checkpoint. Xem [kịch bản và số đo](docs/PHASE8.md).
 
 ## Cài đặt trên Windows
 
@@ -22,11 +22,11 @@ py -3.9 -m venv .venv
 
 Sau khi cài xong, có thể nhấp đúp `run_demo.cmd`. Trình duyệt mở địa chỉ cục bộ do Streamlit thông báo. Nhấn Ctrl+C để dừng.
 
-## Thử ứng dụng
+## Thử đối chứng trong tab CNN gốc
 
 1. Chọn **Phân loại**, nhập `laptop` và nhấn **Phân loại**. Chỉ bật các ô ngữ cảnh khi biết rõ nguồn đầu vào.
 2. Bấm **Điền mẫu benign Ngày 5** rồi **Phân loại**. Mẫu 0-008 minh họa một cảnh báo nhầm được sửa từ SQLi sang benign. Nếu policy Ngày 5 không khả dụng, nút **Điền mẫu benign để thử RL** dùng policy demo dự phòng. Nút **Chạy agent RL trên mẫu danh mục** chạy policy đối chứng riêng.
-3. Mở **Kiểm tra đối chứng** để kiểm tra hai lớp dữ liệu và thao tác chuẩn hóa cố định. **Nhật ký RL** tách kết quả demo khỏi biểu đồ lịch sử Ngày 5. **Lịch sử phiên** giữ 20 lượt gần nhất. **Xóa dữ liệu phiên** xóa dữ liệu trên giao diện.
+3. Mở **Kiểm tra đối chứng** để kiểm tra hai lớp dữ liệu và thao tác chuẩn hóa cố định. **Nhật ký RL** tách kết quả demo khỏi biểu đồ lịch sử Ngày 5. **Lịch sử phiên** giữ 20 lượt gần nhất. **Xóa phiên CNN gốc** xóa dữ liệu của phần này. Nút **Xóa dữ liệu phiên** trong tab Double DQN xóa đầu vào và kết quả của cả ba phần.
 4. Mở **So sánh mô hình** để xem hoặc tải số liệu JSON. Ứng dụng kiểm tra SHA-256 của các tệp dùng để đo trước khi hiển thị.
 
 ## Tái lập kết quả

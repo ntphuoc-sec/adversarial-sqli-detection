@@ -12,3 +12,6 @@ outputs/phase4/*.csv -text whitespace=cr-at-eol
 outputs/phase3/*.json* -text whitespace=cr-at-eol
 outputs/phase12/**/*.json -text whitespace=cr-at-eol
 outputs/phase12/**/*.npz binary
+outputs/phase7/*.json -text whitespace=cr-at-eol
+outputs/phase7/*.npz binary
+outputs/phase8/*.json -text whitespace=cr-at-eol

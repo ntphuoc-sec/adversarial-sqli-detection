@@ -9,6 +9,12 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 FILES = """
 run_demo.cmd requirements.txt
+app/phase8_demo.py docs/PHASE5.md docs/PHASE6.md docs/PHASE7.md docs/PHASE8.md
+src/evaluation/phase6.py src/evaluation/phase7.py src/evaluation/phase8.py src/models/train_phase7.py
+outputs/phase12/http/config.json outputs/phase12/http/data_check.json
+outputs/phase6/actions.png outputs/phase6/summary.json outputs/phase8/latency.json
+outputs/phase7/config.json outputs/phase7/history.json outputs/phase7/summary.json
+outputs/phase7/scores.npz outputs/phase7/interaction.png
 src/evaluation/phase5_attention.py src/evaluation/phase5_summary.py
 src/evaluation/paper_bn_check.py src/models/train_phase5.py
 outputs/phase5/summary.json outputs/phase5/comparison.png outputs/phase5/sensitivity.json
@@ -48,13 +54,17 @@ def main():
     out = ROOT / "outputs"
     out.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as work:
-        archive = Path(work) / "SQLi-Phase5-Demo.zip"
+        archive = Path(work) / "SQLi-Phase8-Demo.zip"
         with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
             bundle.write(ROOT / "TECHNICAL.md", "README.md")
             for name in FILES:
                 bundle.write(ROOT / name, name)
             for seed in (42, 43, 44):
-                for file in ("calibrated.pt", "ddqn/best.pt", "ddqn/metrics.json", "ddqn/checks.json"):
+                for cell in "ABCD":
+                    name = f"outputs/phase7/{seed}_{cell}.pt"
+                    bundle.write(ROOT / name, name)
+                for file in ("calibrated.pt", "ddqn/best.pt", "ddqn/metrics.json", "ddqn/checks.json",
+                             "ddqn/config.json", "ddqn/test_episodes.jsonl"):
                     name = f"outputs/phase5/{seed}/{file}"
                     bundle.write(ROOT / name, name)
             for model in ("ANN", "LSTM", "TextCNN"):

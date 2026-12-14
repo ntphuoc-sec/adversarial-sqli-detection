@@ -256,27 +256,53 @@ def show_result(result):
 def reset_demo():
     st.session_state.pop("ddqn_result", None)
     st.session_state.pop("ddqn_text", None)
+    st.session_state.pop("attention_result", None)
+    st.session_state.pop("attention_text", None)
+    reset_legacy()
+
+
+def reset_legacy():
     for key in ("payload", "url", "sqlite", "prediction", "examples", "replay", "history"):
         st.session_state.pop(key, None)
 
 
 st.set_page_config(page_title="Phát hiện SQL Injection", layout="wide")
 st.title("Phát hiện SQL Injection")
-st.caption("Character-Level CNN  /  Q-learning   ·   Xử lý cục bộ, không thực thi truy vấn")
+st.caption("CLCNN + Double DQN   ·   Phân loại ngoại tuyến   ·   Không thực thi truy vấn")
+
+phase3, paths, attention, phase4, legacy = st.tabs(
+    ["Double DQN", "Phân nhánh và độ trễ", "Attention × λ", "Table II", "CNN gốc"])
+with phase3:
+    from app.phase3_demo import show_phase3
+    show_phase3()
+    st.button("Xóa dữ liệu phiên", on_click=reset_demo)
+with paths:
+    from app.phase8_demo import show_paths
+    show_paths()
+with attention:
+    from app.phase8_demo import show_attention
+    show_attention()
+with phase4:
+    from app.phase4_demo import show_table_ii
+    show_table_ii()
+with legacy:
+    st.caption("Đối chứng lịch sử · CNN và Q-learning Ngày 5 · Dữ liệu riêng")
+    live, controls, logs, history, comparison = st.tabs(
+        ["Phân loại", "Kiểm tra đối chứng", "Nhật ký RL", "Lịch sử phiên", "So sánh mô hình"])
 
 try:
     info = CHECKPOINT.stat()
     version = (info.st_mtime_ns, info.st_size)
     model, digest = load_predictor(CHECKPOINT, version)
 except FileNotFoundError:
-    st.error("Thiếu checkpoint CNN tại results/cnn/best.pt.")
+    legacy.error("Thiếu checkpoint CNN tại results/cnn/best.pt.")
     st.stop()
 except (OSError, EOFError, RuntimeError, pickle.UnpicklingError, KeyError, ValueError, TypeError, IndexError, AttributeError):
-    st.error("Không đọc được checkpoint CNN. Kiểm tra lại results/cnn/best.pt.")
+    legacy.error("Không đọc được checkpoint CNN. Kiểm tra lại results/cnn/best.pt.")
     st.stop()
 
 if st.session_state.get("model_id") != digest:
-    reset_demo()
+    reset_legacy()
     st.session_state.model_id = digest
 policy, policy_error = read_policy(POLICY, digest)
 offline, offline_error = read_policy(OFFLINE_POLICY, digest, offline=True)
@@ -284,9 +310,6 @@ if policy is None:
     policy = offline
 catalog, catalog_error = read_policy(CATALOG_POLICY, digest, catalog=True)
 
-live, controls, logs, history, comparison, phase4, phase3 = st.tabs(
-    ["Phân loại", "Kiểm tra đối chứng", "Nhật ký RL", "Lịch sử phiên", "So sánh mô hình",
-     "Table II", "Double DQN"])
 with live:
     entry, output = st.columns([2, 3], gap="large")
     with entry:
@@ -325,7 +348,7 @@ with live:
                                  width="stretch")
         if catalog_error:
             st.warning(catalog_error)
-        st.button("Xóa dữ liệu phiên", on_click=reset_demo)
+        st.button("Xóa phiên CNN gốc", on_click=reset_legacy)
 
     with output:
         st.subheader("Kết quả gần nhất")
@@ -422,11 +445,3 @@ with comparison:
         show_verification()
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         st.warning("Thiếu hoặc lỗi số liệu so sánh. Chạy python -m src.evaluation.verify_demo để đo lại.")
-
-with phase4:
-    from app.phase4_demo import show_table_ii
-    show_table_ii()
-
-with phase3:
-    from app.phase3_demo import show_phase3
-    show_phase3()
