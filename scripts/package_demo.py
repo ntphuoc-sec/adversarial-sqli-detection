@@ -9,6 +9,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 FILES = """
 run_demo.cmd requirements.txt
+src/evaluation/phase5_attention.py src/evaluation/phase5_summary.py
+src/evaluation/paper_bn_check.py src/models/train_phase5.py
+outputs/phase5/summary.json outputs/phase5/comparison.png outputs/phase5/sensitivity.json
 app/phase4_demo.py docs/PHASE4.md src/models/phase4.py src/models/train_phase4.py
 src/evaluation/table_ii.py outputs/phase4/config.json outputs/phase4/metrics.json
 outputs/phase4/comparison.json outputs/phase4/runs.csv outputs/phase4/TABLE_II.md
@@ -35,7 +38,7 @@ src/evaluation/verify_demo.py src/evaluation/metrics.py src/evaluation/evaluate_
 src/models/__init__.py src/models/train_baseline.py src/models/train_cnn.py
 src/models/char_cnn.py src/models/predict_cnn.py src/models/robust_finetune.py
 src/data/paper_data.py src/models/paper_cnn.py src/models/train_paper.py
-src/evaluation/paper_figures.py src/evaluation/paper_bn_check.py
+src/evaluation/paper_figures.py
 src/rl/__init__.py src/rl/environment.py src/rl/train_policy.py
 src/rl/train_demo_policy.py src/rl/train_offline_demo.py
 """.split()
@@ -45,11 +48,15 @@ def main():
     out = ROOT / "outputs"
     out.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out) as work:
-        archive = Path(work) / "SQLi-Phase4-Day5-Demo.zip"
+        archive = Path(work) / "SQLi-Phase5-Demo.zip"
         with ZipFile(archive, "w", compression=ZIP_DEFLATED) as bundle:
             bundle.write(ROOT / "TECHNICAL.md", "README.md")
             for name in FILES:
                 bundle.write(ROOT / name, name)
+            for seed in (42, 43, 44):
+                for file in ("calibrated.pt", "ddqn/best.pt", "ddqn/metrics.json", "ddqn/checks.json"):
+                    name = f"outputs/phase5/{seed}/{file}"
+                    bundle.write(ROOT / name, name)
             for model in ("ANN", "LSTM", "TextCNN"):
                 for seed in (42, 43, 44):
                     for ext in ("json", "pt"):
