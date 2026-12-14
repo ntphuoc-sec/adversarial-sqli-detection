@@ -1,0 +1,32 @@
+{
+  "direct_checked": 169,
+  "changed": 30,
+  "pool_only": {
+    "accuracy": 0.9934,
+    "precision": 0.9978486459124273,
+    "recall": 0.985625,
+    "f1": 0.9916991573386995,
+    "fp": 34,
+    "fn": 230
+  },
+  "differing_labels": 20,
+  "differing_actions": 8,
+  "cpu_threads": 1,
+  "timings": {
+    "outside": {
+      "n": 128,
+      "mean_ms": 7.921107031249999,
+      "p95_ms": 18.290619999999613
+    },
+    "skip": {
+      "n": 11,
+      "mean_ms": 32.79730909090972,
+      "p95_ms": 50.89145000000084
+    },
+    "changed": {
+      "n": 30,
+      "mean_ms": 38.845093333333544,
+      "p95_ms": 86.15232499999944
+    }
+  }
+}

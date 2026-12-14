@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "actions": [
+    "skip",
+    "case_fold",
+    "pool_spaces"
+  ],
+  "seed": 44,
+  "epochs": 6,
+  "checkpoint_sha256": "ae5140006a14421d1961ca256abb2eeea9274bf60217fdf961b31a52436df386",
+  "data_sha256": {
+    "train": "f2f3c039602b168f6549ae1bb09196189fc0b336ffa54be6f0ab71fe3ac0867b",
+    "val": "19f49209d0f0234620db7184617a9fc20b6309c65303c654b359125c26576a52",
+    "test": "aa17ca8af99a8bb22e22b3f4f744dab6bad432ab6063ce3477f2516472c505ff"
+  },
+  "train_rows": 120000,
+  "gated": 123,
+  "eligible": 103,
+  "gated_sqli": 82,
+  "eligible_sqli": 65,
+  "selection": "validation F1, earliest tie",
+  "gamma": 0.9,
+  "sync": 2,
+  "lr": 0.001,
+  "replay_size": 8192,
+  "alpha": 0.6,
+  "batch": 64,
+  "torch": "2.2.2+cpu",
+  "threads": 2
+}

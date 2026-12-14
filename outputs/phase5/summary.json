@@ -1,0 +1,93 @@
+{
+  "rows": [
+    {
+      "seed": 42,
+      "raw": 0.8087007284448844,
+      "calibrated": 0.9917947750636612,
+      "ddqn": 0.9917672197083962,
+      "fixed": 0.9917038526805355,
+      "differing_from_fixed": 2,
+      "raw_fp": 7468,
+      "raw_fn": 69,
+      "fp": 43,
+      "fn": 219,
+      "initial_band": 6234,
+      "gated": 41,
+      "fixed_errors": 7,
+      "new_errors": 8,
+      "validation_delta": 6.485891949403744e-05,
+      "bn_gain": 0.18309404661877682,
+      "rl_gain": -2.755535526499653e-05,
+      "cnn_sha256": "6770a564238f334557c5b87b1984bc75230001301a04a7c15d3197facd10e40b",
+      "agent_sha256": "b288b53dd5aa80c049a7974623f57365382aee956109f575c1214d97cce41e5c"
+    },
+    {
+      "seed": 43,
+      "raw": 0.8097598170034311,
+      "calibrated": 0.9918254417405521,
+      "ddqn": 0.992047776206192,
+      "fixed": 0.992047776206192,
+      "differing_from_fixed": 0,
+      "raw_fp": 7415,
+      "raw_fn": 70,
+      "fp": 34,
+      "fn": 219,
+      "initial_band": 7063,
+      "gated": 31,
+      "fixed_errors": 8,
+      "new_errors": 1,
+      "validation_delta": 0.00025306605782848823,
+      "bn_gain": 0.18206562473712096,
+      "rl_gain": 0.00022233446563990622,
+      "cnn_sha256": "27075e49cdedad96ecf7809cc068e6c0ce1833d9da99cdd87356453c84cde1f4",
+      "agent_sha256": "ec416bc5dd0a0200d7d099ddf0e55eed4d856d4dbf5c5b5d5d68c67a834195c8"
+    },
+    {
+      "seed": 44,
+      "raw": 0.9910402716212393,
+      "calibrated": 0.9911020279830215,
+      "ddqn": 0.9908839431661008,
+      "fixed": 0.9907905076221908,
+      "differing_from_fixed": 3,
+      "raw_fp": 47,
+      "raw_fn": 238,
+      "fp": 51,
+      "fn": 239,
+      "initial_band": 104,
+      "gated": 49,
+      "fixed_errors": 5,
+      "new_errors": 12,
+      "validation_delta": 2.9497121850630137e-06,
+      "bn_gain": 6.175636178218369e-05,
+      "rl_gain": -0.00021808481692064952,
+      "cnn_sha256": "ae5140006a14421d1961ca256abb2eeea9274bf60217fdf961b31a52436df386",
+      "agent_sha256": "61f4130544578aa171a9dd0440b3e5e18e65273aac98d15244488d9ce3946d97"
+    }
+  ],
+  "statistics": {
+    "raw": {
+      "mean": 0.8698336056898516,
+      "sd": 0.10496938752224848
+    },
+    "calibrated": {
+      "mean": 0.9915740815957449,
+      "sd": 0.000409097874880595
+    },
+    "fixed": {
+      "mean": 0.9915140455029727,
+      "sd": 0.0006497700720792369
+    },
+    "ddqn": {
+      "mean": 0.9915663130268964,
+      "sd": 0.0006073709388054546
+    },
+    "bn_gain": {
+      "mean": 0.12174047590589332,
+      "sd": 0.10537811682371491
+    },
+    "rl_gain": {
+      "mean": -7.76856884857994e-06,
+      "sd": 0.00022087535806491706
+    }
+  }
+}

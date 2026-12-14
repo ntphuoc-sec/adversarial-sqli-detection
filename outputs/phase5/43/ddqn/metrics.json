@@ -1,0 +1,110 @@
+{
+  "validation": {
+    "total": 40000,
+    "gated": 35,
+    "gated_sqli": 24,
+    "actionable": 24,
+    "actions": {
+      "case_fold": 24,
+      "skip": 11,
+      "pool_spaces": 2
+    },
+    "fixed_errors": 9,
+    "new_errors": 1,
+    "cnn": {
+      "accuracy": 0.9931,
+      "precision": 0.9972173033139388,
+      "recall": 0.9855,
+      "f1": 0.9913240286684271,
+      "fp": 44,
+      "fn": 232
+    },
+    "fixed": {
+      "accuracy": 0.9933,
+      "precision": 0.9972815779491718,
+      "recall": 0.9859375,
+      "f1": 0.9915770947262555,
+      "fp": 43,
+      "fn": 225
+    },
+    "ddqn": {
+      "accuracy": 0.9933,
+      "precision": 0.9972815779491718,
+      "recall": 0.9859375,
+      "f1": 0.9915770947262555,
+      "fp": 43,
+      "fn": 225
+    },
+    "gated_cnn": {
+      "accuracy": 0.42857142857142855,
+      "precision": 0.625,
+      "recall": 0.4166666666666667,
+      "f1": 0.5,
+      "fp": 6,
+      "fn": 14
+    },
+    "gated_ddqn": {
+      "accuracy": 0.6571428571428571,
+      "precision": 0.7727272727272727,
+      "recall": 0.7083333333333334,
+      "f1": 0.7391304347826086,
+      "fp": 5,
+      "fn": 7
+    }
+  },
+  "test": {
+    "total": 40000,
+    "gated": 31,
+    "gated_sqli": 25,
+    "actionable": 23,
+    "actions": {
+      "case_fold": 22,
+      "skip": 8,
+      "pool_spaces": 1
+    },
+    "fixed_errors": 8,
+    "new_errors": 1,
+    "cnn": {
+      "accuracy": 0.9935,
+      "precision": 0.997912185246109,
+      "recall": 0.9858125,
+      "f1": 0.9918254417405521,
+      "fp": 33,
+      "fn": 227
+    },
+    "fixed": {
+      "accuracy": 0.993675,
+      "precision": 0.9978501422699968,
+      "recall": 0.9863125,
+      "f1": 0.992047776206192,
+      "fp": 34,
+      "fn": 219
+    },
+    "ddqn": {
+      "accuracy": 0.993675,
+      "precision": 0.9978501422699968,
+      "recall": 0.9863125,
+      "f1": 0.992047776206192,
+      "fp": 34,
+      "fn": 219
+    },
+    "gated_cnn": {
+      "accuracy": 0.45161290322580644,
+      "precision": 0.7857142857142857,
+      "recall": 0.44,
+      "f1": 0.5641025641025641,
+      "fp": 3,
+      "fn": 14
+    },
+    "gated_ddqn": {
+      "accuracy": 0.6774193548387096,
+      "precision": 0.8260869565217391,
+      "recall": 0.76,
+      "f1": 0.7916666666666666,
+      "fp": 4,
+      "fn": 6
+    }
+  },
+  "policy_sha256": "ec416bc5dd0a0200d7d099ddf0e55eed4d856d4dbf5c5b5d5d68c67a834195c8",
+  "epoch": 5
+}

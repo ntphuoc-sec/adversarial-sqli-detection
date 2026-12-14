@@ -1,0 +1,71 @@
+{
+  "seed": 42,
+  "parent": "861364e9c87f4406d44e7edc23d25b71c352c15633d2eaec21a519d62a4a011c",
+  "calibrated": "6770a564238f334557c5b87b1984bc75230001301a04a7c15d3197facd10e40b",
+  "cache": {
+    "train": {
+      "rows": 120000,
+      "gated": 99,
+      "gated_sqli": 66,
+      "actionable": 76,
+      "both": 11,
+      "sha256": "c7707944f31d9d40f62977b9b3ccdfc06bea694576b3f00a4d4d50a45a3e94e0"
+    },
+    "val": {
+      "rows": 40000,
+      "gated": 45,
+      "gated_sqli": 27,
+      "actionable": 28,
+      "both": 6,
+      "sha256": "37dff8b1e1651118a20687de9569659cd92f3d5872b5203e948f9c580471994c"
+    },
+    "test": {
+      "rows": 40000,
+      "gated": 41,
+      "gated_sqli": 27,
+      "actionable": 30,
+      "both": 8,
+      "sha256": "fc428694c9fe9e29c0029e3f596a13b8155bb26d5659a0f025b7f124e31c2024"
+    }
+  },
+  "val": {
+    "accuracy": 0.811475,
+    "precision": 0.6807401393102859,
+    "recall": 0.995625,
+    "f1": 0.8086089185553667,
+    "count": 40000,
+    "matrix": [
+      [
+        16529,
+        7471
+      ],
+      [
+        70,
+        15930
+      ]
+    ],
+    "in_band": 6326,
+    "in_band_sqli": 44,
+    "mean_confidence": 0.8200886845588684
+  },
+  "test": {
+    "accuracy": 0.811575,
+    "precision": 0.6808410615838284,
+    "recall": 0.9956875,
+    "f1": 0.8087007284448844,
+    "count": 40000,
+    "matrix": [
+      [
+        16532,
+        7468
+      ],
+      [
+        69,
+        15931
+      ]
+    ],
+    "in_band": 6234,
+    "in_band_sqli": 53,
+    "mean_confidence": 0.8207342624664307
+  }
+}

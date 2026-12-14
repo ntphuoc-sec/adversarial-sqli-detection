@@ -1,0 +1,373 @@
+[
+  {
+    "epoch": 1,
+    "epsilon": 0.6,
+    "beta": 0.4,
+    "loss": 0.04643825255334377,
+    "mean_episode_reward": 0.06507574766874313,
+    "updates": 2,
+    "validation": {
+      "total": 40000,
+      "gated": 45,
+      "gated_sqli": 27,
+      "actionable": 28,
+      "actions": {
+        "skip": 45
+      },
+      "fixed_errors": 0,
+      "new_errors": 0,
+      "cnn": {
+        "accuracy": 0.99355,
+        "precision": 0.9972832954258276,
+        "recall": 0.9865625,
+        "f1": 0.9918939298730678,
+        "fp": 43,
+        "fn": 215
+      },
+      "fixed": {
+        "accuracy": 0.993575,
+        "precision": 0.9970322662120351,
+        "recall": 0.986875,
+        "f1": 0.9919276313723027,
+        "fp": 47,
+        "fn": 210
+      },
+      "ddqn": {
+        "accuracy": 0.99355,
+        "precision": 0.9972832954258276,
+        "recall": 0.9865625,
+        "f1": 0.9918939298730678,
+        "fp": 43,
+        "fn": 215
+      },
+      "gated_cnn": {
+        "accuracy": 0.7111111111111111,
+        "precision": 0.7916666666666666,
+        "recall": 0.7037037037037037,
+        "f1": 0.7450980392156863,
+        "fp": 5,
+        "fn": 8
+      },
+      "gated_ddqn": {
+        "accuracy": 0.7111111111111111,
+        "precision": 0.7916666666666666,
+        "recall": 0.7037037037037037,
+        "f1": 0.7450980392156863,
+        "fp": 5,
+        "fn": 8
+      }
+    },
+    "seconds": 0.24,
+    "spatial_delta": 0.007096211425960064
+  },
+  {
+    "epoch": 2,
+    "epsilon": 0.49,
+    "beta": 0.52,
+    "loss": 0.030717115849256516,
+    "mean_episode_reward": 0.04377789422869682,
+    "updates": 4,
+    "validation": {
+      "total": 40000,
+      "gated": 45,
+      "gated_sqli": 27,
+      "actionable": 28,
+      "actions": {
+        "case_fold": 25,
+        "skip": 20
+      },
+      "fixed_errors": 5,
+      "new_errors": 3,
+      "cnn": {
+        "accuracy": 0.99355,
+        "precision": 0.9972832954258276,
+        "recall": 0.9865625,
+        "f1": 0.9918939298730678,
+        "fp": 43,
+        "fn": 215
+      },
+      "fixed": {
+        "accuracy": 0.993575,
+        "precision": 0.9970322662120351,
+        "recall": 0.986875,
+        "f1": 0.9919276313723027,
+        "fp": 47,
+        "fn": 210
+      },
+      "ddqn": {
+        "accuracy": 0.9936,
+        "precision": 0.9970952260671887,
+        "recall": 0.986875,
+        "f1": 0.9919587887925618,
+        "fp": 46,
+        "fn": 210
+      },
+      "gated_cnn": {
+        "accuracy": 0.7111111111111111,
+        "precision": 0.7916666666666666,
+        "recall": 0.7037037037037037,
+        "f1": 0.7450980392156863,
+        "fp": 5,
+        "fn": 8
+      },
+      "gated_ddqn": {
+        "accuracy": 0.7555555555555555,
+        "precision": 0.75,
+        "recall": 0.8888888888888888,
+        "f1": 0.8135593220338984,
+        "fp": 8,
+        "fn": 3
+      }
+    },
+    "seconds": 0.11,
+    "spatial_delta": 0.013050585985183716
+  },
+  {
+    "epoch": 3,
+    "epsilon": 0.37999999999999995,
+    "beta": 0.64,
+    "loss": 0.02842932753264904,
+    "mean_episode_reward": 0.17732210457324982,
+    "updates": 6,
+    "validation": {
+      "total": 40000,
+      "gated": 45,
+      "gated_sqli": 27,
+      "actionable": 28,
+      "actions": {
+        "case_fold": 28,
+        "skip": 17
+      },
+      "fixed_errors": 5,
+      "new_errors": 5,
+      "cnn": {
+        "accuracy": 0.99355,
+        "precision": 0.9972832954258276,
+        "recall": 0.9865625,
+        "f1": 0.9918939298730678,
+        "fp": 43,
+        "fn": 215
+      },
+      "fixed": {
+        "accuracy": 0.993575,
+        "precision": 0.9970322662120351,
+        "recall": 0.986875,
+        "f1": 0.9919276313723027,
+        "fp": 47,
+        "fn": 210
+      },
+      "ddqn": {
+        "accuracy": 0.99355,
+        "precision": 0.996969314307362,
+        "recall": 0.986875,
+        "f1": 0.9918964759092908,
+        "fp": 48,
+        "fn": 210
+      },
+      "gated_cnn": {
+        "accuracy": 0.7111111111111111,
+        "precision": 0.7916666666666666,
+        "recall": 0.7037037037037037,
+        "f1": 0.7450980392156863,
+        "fp": 5,
+        "fn": 8
+      },
+      "gated_ddqn": {
+        "accuracy": 0.7111111111111111,
+        "precision": 0.7058823529411765,
+        "recall": 0.8888888888888888,
+        "f1": 0.7868852459016393,
+        "fp": 10,
+        "fn": 3
+      }
+    },
+    "seconds": 0.11,
+    "spatial_delta": 0.018285369500517845
+  },
+  {
+    "epoch": 4,
+    "epsilon": 0.26999999999999996,
+    "beta": 0.76,
+    "loss": 0.027830762788653374,
+    "mean_episode_reward": 0.20335257053375244,
+    "updates": 8,
+    "validation": {
+      "total": 40000,
+      "gated": 45,
+      "gated_sqli": 27,
+      "actionable": 28,
+      "actions": {
+        "case_fold": 28,
+        "skip": 17
+      },
+      "fixed_errors": 5,
+      "new_errors": 5,
+      "cnn": {
+        "accuracy": 0.99355,
+        "precision": 0.9972832954258276,
+        "recall": 0.9865625,
+        "f1": 0.9918939298730678,
+        "fp": 43,
+        "fn": 215
+      },
+      "fixed": {
+        "accuracy": 0.993575,
+        "precision": 0.9970322662120351,
+        "recall": 0.986875,
+        "f1": 0.9919276313723027,
+        "fp": 47,
+        "fn": 210
+      },
+      "ddqn": {
+        "accuracy": 0.99355,
+        "precision": 0.996969314307362,
+        "recall": 0.986875,
+        "f1": 0.9918964759092908,
+        "fp": 48,
+        "fn": 210
+      },
+      "gated_cnn": {
+        "accuracy": 0.7111111111111111,
+        "precision": 0.7916666666666666,
+        "recall": 0.7037037037037037,
+        "f1": 0.7450980392156863,
+        "fp": 5,
+        "fn": 8
+      },
+      "gated_ddqn": {
+        "accuracy": 0.7111111111111111,
+        "precision": 0.7058823529411765,
+        "recall": 0.8888888888888888,
+        "f1": 0.7868852459016393,
+        "fp": 10,
+        "fn": 3
+      }
+    },
+    "seconds": 0.11,
+    "spatial_delta": 0.02270624414086342
+  },
+  {
+    "epoch": 5,
+    "epsilon": 0.15999999999999992,
+    "beta": 0.88,
+    "loss": 0.01869604317471385,
+    "mean_episode_reward": 0.17092551290988922,
+    "updates": 10,
+    "validation": {
+      "total": 40000,
+      "gated": 45,
+      "gated_sqli": 27,
+      "actionable": 28,
+      "actions": {
+        "case_fold": 28,
+        "skip": 17
+      },
+      "fixed_errors": 5,
+      "new_errors": 5,
+      "cnn": {
+        "accuracy": 0.99355,
+        "precision": 0.9972832954258276,
+        "recall": 0.9865625,
+        "f1": 0.9918939298730678,
+        "fp": 43,
+        "fn": 215
+      },
+      "fixed": {
+        "accuracy": 0.993575,
+        "precision": 0.9970322662120351,
+        "recall": 0.986875,
+        "f1": 0.9919276313723027,
+        "fp": 47,
+        "fn": 210
+      },
+      "ddqn": {
+        "accuracy": 0.99355,
+        "precision": 0.996969314307362,
+        "recall": 0.986875,
+        "f1": 0.9918964759092908,
+        "fp": 48,
+        "fn": 210
+      },
+      "gated_cnn": {
+        "accuracy": 0.7111111111111111,
+        "precision": 0.7916666666666666,
+        "recall": 0.7037037037037037,
+        "f1": 0.7450980392156863,
+        "fp": 5,
+        "fn": 8
+      },
+      "gated_ddqn": {
+        "accuracy": 0.7111111111111111,
+        "precision": 0.7058823529411765,
+        "recall": 0.8888888888888888,
+        "f1": 0.7868852459016393,
+        "fp": 10,
+        "fn": 3
+      }
+    },
+    "seconds": 0.15,
+    "spatial_delta": 0.026398159563541412
+  },
+  {
+    "epoch": 6,
+    "epsilon": 0.04999999999999993,
+    "beta": 1.0,
+    "loss": 0.020257224328815937,
+    "mean_episode_reward": 0.18765561282634735,
+    "updates": 12,
+    "validation": {
+      "total": 40000,
+      "gated": 45,
+      "gated_sqli": 27,
+      "actionable": 28,
+      "actions": {
+        "case_fold": 28,
+        "skip": 17
+      },
+      "fixed_errors": 5,
+      "new_errors": 5,
+      "cnn": {
+        "accuracy": 0.99355,
+        "precision": 0.9972832954258276,
+        "recall": 0.9865625,
+        "f1": 0.9918939298730678,
+        "fp": 43,
+        "fn": 215
+      },
+      "fixed": {
+        "accuracy": 0.993575,
+        "precision": 0.9970322662120351,
+        "recall": 0.986875,
+        "f1": 0.9919276313723027,
+        "fp": 47,
+        "fn": 210
+      },
+      "ddqn": {
+        "accuracy": 0.99355,
+        "precision": 0.996969314307362,
+        "recall": 0.986875,
+        "f1": 0.9918964759092908,
+        "fp": 48,
+        "fn": 210
+      },
+      "gated_cnn": {
+        "accuracy": 0.7111111111111111,
+        "precision": 0.7916666666666666,
+        "recall": 0.7037037037037037,
+        "f1": 0.7450980392156863,
+        "fp": 5,
+        "fn": 8
+      },
+      "gated_ddqn": {
+        "accuracy": 0.7111111111111111,
+        "precision": 0.7058823529411765,
+        "recall": 0.8888888888888888,
+        "f1": 0.7868852459016393,
+        "fp": 10,
+        "fn": 3
+      }
+    },
+    "seconds": 0.11,
+    "spatial_delta": 0.029415447264909744
+  }
+]

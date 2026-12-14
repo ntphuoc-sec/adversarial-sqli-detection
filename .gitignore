@@ -59,6 +59,7 @@ Thumbs.db
 !/outputs/phase12/
 !/outputs/phase3/
 !/outputs/phase4/
+!/outputs/phase5/
 /outputs/**/*.zip
 /outputs/phase12/reference/
 /outputs/phase12/corpus/*
@@ -66,3 +67,6 @@ Thumbs.db
 !/outputs/phase12/**/*.pt
 !/outputs/phase3/best.pt
 !/outputs/phase4/runs/*.pt
+!/outputs/phase5/*/raw.pt
+!/outputs/phase5/*/calibrated.pt
+!/outputs/phase5/*/ddqn/best.pt
