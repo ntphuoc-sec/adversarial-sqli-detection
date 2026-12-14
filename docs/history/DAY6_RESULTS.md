@@ -6,7 +6,7 @@ Ngày 12/12/2026, nhóm chốt bản demo trên nền commit `8a09e48`. Bảng p
 |---|---|
 | T17 · TV2 và TV3 | Chốt giới hạn theo tiêu chí “kết quả trước/sau training hoặc giới hạn rõ ràng”. Bản làm việc thiếu hai tập adversarial đã cố định của Ngày 5. Chưa fine-tune, chưa có metric sau huấn luyện. |
 | T18 · TV1 và TV4 | Đo 1.000 lượt suy luận, kiểm tra các nhánh xử lý lỗi và diễn tập qua Chrome với Streamlit chạy trên localhost. |
-| T19 · TV4 cùng nhóm | Báo cáo 8 trang (b?n c?c b?), 9 slide PowerPoint (b?n c?c b?), [biểu đồ thao tác](../images/day6_actions.png) và video diễn tập 3 phút 41 giây, có phụ đề tiếng Việt (b?n c?c b?). |
+| T19 · TV4 cùng nhóm | Báo cáo 8 trang (bản cục bộ), 9 slide PowerPoint (bản cục bộ), [biểu đồ thao tác](../images/day6_actions.png) và video diễn tập 3 phút 41 giây, có phụ đề tiếng Việt (bản cục bộ). |
 
 ## Kết quả độ trễ
 

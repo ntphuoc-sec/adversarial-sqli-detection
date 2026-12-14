@@ -1,5 +1,7 @@
 # Chạy bộ phân loại SQLi ngoại tuyến
 
+Trong tab **Double DQN**, chọn **Cặp mô hình** để chuyển giữa giai đoạn 3 và ba lần chạy giai đoạn 5. Bấm **Chạy CLCNN + Double DQN** sau khi đổi mô hình. [Cấu hình và đối chứng giai đoạn 5](docs/PHASE5.md) nằm trong kho dự án.
+
 Tab **Table II** hiển thị ba baseline học máy và đối chiếu với CLCNN, Double DQN trên cùng tập test. Xem [cấu hình và cách đọc số liệu](docs/PHASE4.md).
 
 Tab **Double DQN** chạy cặp CLCNN và RNN của giai đoạn 3. Xem [hướng dẫn và kết quả](docs/PHASE3.md). Tab **Phân loại** vẫn dùng các policy cũ để đối chiếu.

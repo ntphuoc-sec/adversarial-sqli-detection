@@ -1,5 +1,7 @@
 # Kế hoạch hoàn thiện đồ án CLCNN + RL
 
+**Cập nhật giai đoạn 5** · [Hiệu chỉnh BatchNorm và đánh giá riêng tác động của Double DQN](PHASE5.md) trên ba seed. Giữ nguyên Table II của giai đoạn 4 để đối chiếu.
+
 **Cập nhật giai đoạn 4** · Đã chạy ANN, LSTM và TextCNN với ba seed trên bộ 200.000 mẫu. [Đối chiếu Table II](../outputs/phase4/TABLE_II.md) gồm năm dòng học máy. Xem [cấu hình và giới hạn](PHASE4.md) trước khi so sánh với số liệu tác giả.
 
 **Cập nhật giai đoạn 3** · Đã chạy [Double DQN phòng thủ với ba hành động](PHASE3.md), kiểm thử suy luận và tích hợp tab riêng. Trên tập test chuẩn, kết quả trùng với luật chỉ gộp khoảng trắng. Phạm vi thực nghiệm rút gọn được ghi trong tài liệu kỹ thuật.
@@ -20,8 +22,7 @@ Mục tiêu là tái hiện và giải thích các thí nghiệm phòng thủ c�
 ## Điểm xuất phát
 
 - [x] Có [hướng dẫn kỹ thuật](../TECHNICAL.md), CNN rút gọn, Q-learning dạng bảng, FGM, luật cố định, Streamlit và [số đo hiện có](../app/assets/verification.json).
-- [x] Lần kiểm tra trước đạt 19/19 test. Đã đối chiếu CNN trên 30.156 mẫu với kết quả Ngày 5. Kiểm tra lại sau khi tích hợp.
-- [ ] Hai tập 300 mẫu, policy và log nghiên cứu Ngày 5 của nhóm chưa được khôi phục. Đây là thí nghiệm nội bộ. Không lấy số liệu demo hoặc thống kê tính lại từ bảng cũ làm bằng chứng chạy lại dữ liệu gốc.
+- [x] Đã khôi phục hai tập 300 mẫu, policy và nhật ký Ngày 5 từ commit `2608bd9`. Đây là thí nghiệm nội bộ, độc lập với giai đoạn 5.
 - [ ] Chưa xác nhận bộ dữ liệu cuối cùng, cách chia và checkpoint chính xác của tác giả. Ghi rõ phần nào dùng dữ liệu thay thế.
 
 ## Lịch và điều kiện nghiệm thu
@@ -46,7 +47,7 @@ Mục tiêu là tái hiện và giải thích các thí nghiệm phòng thủ c�
 | Mục bài báo | Bằng chứng cần có | Trạng thái ban đầu |
 |---|---|---|
 | Table II | Accuracy, Precision, Recall, F1 của từng mô hình và sai khác với tác giả | Một phần, khác dữ liệu |
-| Figure 6 | Hai phân bố confidence cùng cách chia, có và không có penalty | Chưa chạy |
+| Figure 6 | Hai phân bố confidence cùng cách chia, có và không có penalty | [Đã chạy trên dữ liệu tái dựng](../outputs/phase12/RESULTS.md) |
 | Table III–IV, Figure 7–8 | Kết quả phòng thủ theo điều kiện và từng vòng, F1 chuẩn đi kèm | Chưa tái hiện, phụ thuộc dữ liệu và phạm vi được chấp nhận |
 | Table V–VI, Figure 9 | Tỷ lệ xử lý từng nhánh, độ chính xác có và không RL trên cùng mẫu, phân bố thao tác | Có số liệu demo, chưa tương đương bài báo |
 | RQ5 | Độ trễ, tài nguyên và cấu hình đo | Đã đo bản cũ, phải đo lại bản mới |

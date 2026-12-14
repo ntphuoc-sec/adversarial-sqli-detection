@@ -1,6 +1,6 @@
 # Kịch bản bảo vệ và phân vai
 
-Mở slide (b?n c?c b?), báo cáo (b?n c?c b?) và giao diện Streamlit trước khi trình bày. Video dự phòng (b?n c?c b?) có phụ đề tiếng Việt, chạy được offline. Các mốc dưới đây dành cho bài trình bày 8 phút. Vai TV1–TV4 theo bảng phân công của nhóm.
+Mở slide (bản cục bộ), báo cáo (bản cục bộ) và giao diện Streamlit trước khi trình bày. Video dự phòng (bản cục bộ) có phụ đề tiếng Việt, chạy được offline. Các mốc dưới đây dành cho bài trình bày 8 phút. Vai TV1–TV4 theo bảng phân công của nhóm.
 
 | Thời gian | Slide · người nói | Lời dẫn và thao tác |
 |---|---|---|
