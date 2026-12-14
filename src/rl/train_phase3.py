@@ -81,6 +81,12 @@ def evaluate(agent, d, log_path=None):
                 gated_cnn=metrics(active_y, base), gated_ddqn=metrics(active_y, final[gate]))
 
 
+def target_interval(eligible, epochs):
+    """Keep the normal cadence unless a short run would never sync the target."""
+    updates = (eligible + 63) // 64
+    return max(1, updates) if updates * epochs <= 50 else 50
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--checkpoint", type=Path, default=CPU)
@@ -101,7 +107,7 @@ def main():
     if not len(eligible):
         raise ValueError("No eligible training samples")
     args.out.mkdir(parents=True, exist_ok=False)
-    learner = Learner(train, args.seed)
+    learner = Learner(train, args.seed, sync=target_interval(len(eligible), args.epochs))
     start_gate = learner.online.spatial.weight.detach().clone()
     config = dict(version=VERSION, actions=list(ACTIONS), seed=args.seed, epochs=args.epochs,
                   checkpoint_sha256=parent, data_sha256=hashes, train_rows=len(train["labels"]),
