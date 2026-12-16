@@ -9,7 +9,7 @@ Các mục dưới đây theo [kế hoạch của nhóm](KE_HOACH_HOAN_THIEN.md)
 | Mục | Bằng chứng hiện có | Giới hạn |
 |---|---|---|
 | Table III–IV | F1 chuẩn của CLCNN hiệu chỉnh và DDQN trong báo cáo giai đoạn 5 | Thiếu tập đánh giá có nhãn theo từng điều kiện tương ứng |
-| Figure 7–8 | Nhật ký huấn luyện và kết quả test cuối | Thiếu kết quả đánh giá theo vòng. Epoch huấn luyện không đại diện cho vòng đánh giá |
+| Figure 7–8 | [Ba vòng AdvSQLi(R)-style nội bộ](ADVERSARIAL_TRAINING.md) | Dùng backend mutation offline và 20.000 dòng train mỗi vòng, chưa phải implementation AdvSQLi của tác giả |
 | Table V–VI | Hai bảng nội bộ dưới đây | Dùng tập test tái dựng và CLCNN đã hiệu chỉnh |
 | Figure 9 | Phân bố ba hành động trong nhật ký | Chỉ mô tả tập hành động của nhóm |
 

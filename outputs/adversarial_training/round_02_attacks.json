@@ -1,0 +1,31 @@
+{
+  "round": 2,
+  "samples": [
+    {
+      "source": 4123,
+      "payload": "||'6--someone needed to make a car payment... this is truly awful...\tmakes jean Claude's cyborg look like gone with the wind...\nthis\tis an hour I wish",
+      "original": "||'6--someone needed to make a car payment... this is truly awful... makes jean Claude's cyborg look like gone with the wind... this is an hour I wish",
+      "label": 1,
+      "attempts": 5,
+      "mutations": 1,
+      "operators": [
+        "whitespace_substitute"
+      ],
+      "score_before": 0.575291633605957,
+      "score_after": 0.4471144676208496
+    },
+    {
+      "source": 10953,
+      "payload": "1%2CIIF\t%283464%3D3443%2C1%2C1%2F0%29",
+      "original": "1%2CIIF%283464%3D3443%2C1%2C1%2F0%29",
+      "label": 1,
+      "attempts": 6,
+      "mutations": 1,
+      "operators": [
+        "add_whitespace"
+      ],
+      "score_before": 0.5140168070793152,
+      "score_after": 0.49226635694503784
+    }
+  ]
+}

@@ -74,3 +74,7 @@ Thumbs.db
 !/outputs/phase7/
 !/outputs/phase7/*.pt
 !/outputs/phase8/
+!/outputs/adversarial_training/
+!/outputs/adversarial_training/*.json
+!/outputs/adversarial_training/*.pt
+!/outputs/adversarial_training/*.png

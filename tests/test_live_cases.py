@@ -12,6 +12,18 @@ from src.rl.phase3_predict import HybridPredictor
 
 
 class LiveCases(unittest.TestCase):
+    def test_adversarial_training_report(self):
+        report = json.loads((ROOT / "outputs/adversarial_training/summary.json").read_bytes())
+        self.assertEqual(report["config"]["paper_attempts"], 10)
+        self.assertEqual(report["config"]["paper_max_mutations"], 10)
+        self.assertEqual(len(report["history"]), 3)
+        self.assertEqual([r["round"] for r in report["history"]], [1, 2, 3])
+        self.assertGreater(report["history"][0]["attacks"], 0)
+        self.assertGreater(report["history"][0]["attack_recall_after"],
+                           report["history"][0]["attack_recall_before"])
+        self.assertTrue((ROOT / "outputs/adversarial_training/figure7_recall.png").is_file())
+        self.assertTrue((ROOT / "outputs/adversarial_training/figure8_f1.png").is_file())
+
     def test_resource_measurements(self):
         report = json.loads((ROOT / "outputs/phase8/resources.json").read_bytes())
         config = json.loads((ROOT / "outputs/phase3/config.json").read_bytes())

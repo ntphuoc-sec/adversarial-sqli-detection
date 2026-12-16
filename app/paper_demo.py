@@ -1,4 +1,5 @@
 """Map the local evidence to the research questions without conflating datasets."""
+import json
 from pathlib import Path
 
 import streamlit as st
@@ -35,7 +36,7 @@ def show_paper():
             ("Table II", "5 mô hình, F1 nhóm và tác giả", "Dữ liệu tái dựng, thiếu đối chứng WAF"),
             ("RQ1 · Table III", "Chưa có bộ đánh giá tương ứng", "Chưa đo theo từng điều kiện của tác giả"),
             ("RQ2 · Hình 6", "Đối chiếu λ và phân bố điểm bên dưới", "Một seed, trước hiệu chỉnh"),
-            ("RQ3 · Table IV, Hình 7–8", "Chưa tái hiện huấn luyện theo vòng", "Epoch và hiệu chỉnh BatchNorm không thay thế các vòng này"),
+            ("RQ3 · Table IV, Hình 7–8", "Ba vòng AdvSQLi(R)-style nội bộ", "Backend mutation và quy mô train khác tác giả"),
             ("RQ4 · Table V–VI, Hình 9", "Phân nhánh và độ trễ · 3 seed", "Chỉ có tập tái dựng và 3 hành động"),
             ("RQ5 · Hình 10, Table VII", "Độ trễ theo nhánh và tài nguyên 5 tiến trình riêng", "Chưa đo dịch vụ dưới tải đồng thời"),
         ]])
@@ -48,6 +49,26 @@ def show_paper():
                 st.image(str(file))
             else:
                 st.warning(f"Thiếu hình {file.name}")
+    adv = Path(__file__).resolve().parents[1] / "outputs/adversarial_training"
+    if (adv / "summary.json").is_file():
+        with st.expander("Adversarial Training nhiều vòng · AdvSQLi(R)-style", expanded=True):
+            report = json.loads((adv / "summary.json").read_bytes())
+            st.caption(f"{report['config']['rounds']} vòng · {report['config']['paper_attempts']} attempts × "
+                       f"{report['config']['paper_max_mutations']} mutations · "
+                       f"{report['config']['train_count']:,} mẫu sạch mỗi vòng · "
+                       "bộ biến đổi offline của nhóm")
+            st.table([{"Vòng": 0, "Attack": "—", "Recall attack trước → sau": "—",
+                       "Recall clean": f"{report['history'][0]['clean_before']['recall']:.2%}",
+                       "F1 clean": f"{report['history'][0]['clean_before']['f1']:.2%}"}] +
+                     [{"Vòng": r["round"], "Attack": str(r["attacks"]),
+                       "Recall attack trước → sau": f"{r['attack_recall_before']:.2%} → {r['attack_recall_after']:.2%}" if r["attack_recall_before"] is not None else "—",
+                       "Recall clean": f"{r['clean_after']['recall']:.2%}",
+                       "F1 clean": f"{r['clean_after']['f1']:.2%}"} for r in report["history"]])
+            for name in ("figure7_recall.png", "figure8_f1.png"):
+                if (adv / name).is_file():
+                    st.image(str(adv / name), caption=name)
+            st.info("Đây là tái hiện theo giao thức AdvSQLi(R) bằng bộ biến đổi offline của nhóm. "
+                    "Chưa phải kết quả chạy implementation AdvSQLi bên ngoài của tác giả.")
     with st.expander("Hình 10 và Table VII · Phạm vi đo hiệu năng"):
         st.write("Tác giả báo cáo thời gian phản hồi trung bình 3,84 ms cho CLCNN và 4,30 ms cho "
                  "CLCNN + RL qua giao diện dịch vụ trên CPU i5-13400. Table VII đo trung bình bộ nhớ "

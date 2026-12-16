@@ -10,6 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = """
 run_demo.cmd requirements.txt
 src/evaluation/demo_resources.py outputs/phase8/resources.json
+src/evaluation/adversarial_training.py src/evaluation/plot_adversarial_training.py
+outputs/adversarial_training/config.json outputs/adversarial_training/history.json outputs/adversarial_training/summary.json
+outputs/adversarial_training/figure7_recall.png outputs/adversarial_training/figure8_f1.png
+docs/ADVERSARIAL_TRAINING.md
 app/live_cases.py app/paper_demo.py app/assets/demo_cases.json
 outputs/phase12/aggregate/figure6.png outputs/phase12/aggregate/confusion.png
 app/phase8_demo.py docs/PHASE5.md docs/PHASE6.md docs/PHASE7.md docs/PHASE8.md
@@ -48,7 +52,7 @@ src/models/__init__.py src/models/train_baseline.py src/models/train_cnn.py
 src/models/char_cnn.py src/models/predict_cnn.py src/models/robust_finetune.py
 src/data/paper_data.py src/models/paper_cnn.py src/models/train_paper.py
 src/evaluation/paper_figures.py
-src/rl/__init__.py src/rl/environment.py src/rl/train_policy.py
+src/rl/__init__.py src/rl/environment.py src/rl/build_adversarial_set.py src/rl/train_policy.py
 src/rl/train_demo_policy.py src/rl/train_offline_demo.py
 """.split()
 
@@ -75,6 +79,10 @@ def main():
                     for ext in ("json", "pt"):
                         name = f"outputs/phase4/runs/{model}_{seed}.{ext}"
                         bundle.write(ROOT/name, name)
+            for file in sorted((ROOT / "outputs/adversarial_training").glob("round_*.pt")):
+                bundle.write(file, f"outputs/adversarial_training/{file.name}")
+            for file in sorted((ROOT / "outputs/adversarial_training").glob("round_*_attacks.json")):
+                bundle.write(file, f"outputs/adversarial_training/{file.name}")
             for test in sorted((ROOT / "tests").glob("test_*.py")):
                 bundle.write(test, test.relative_to(ROOT))
         clean = Path(work) / "extracted"

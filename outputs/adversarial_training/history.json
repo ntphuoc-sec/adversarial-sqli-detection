@@ -1,0 +1,116 @@
+[
+  {
+    "round": 1,
+    "attacks": 21,
+    "attack_attempts": 74,
+    "attack_mutations": 65,
+    "attack_recall_before": 0.0,
+    "attack_recall_after": 0.9523809523809523,
+    "clean_before": {
+      "total": 40000,
+      "accuracy": 0.811575,
+      "precision": 0.6808410615838284,
+      "recall": 0.9956875,
+      "f1": 0.8087007284448844,
+      "fp": 7468,
+      "fn": 69,
+      "tn": 16532,
+      "tp": 15931
+    },
+    "clean_after": {
+      "total": 40000,
+      "accuracy": 0.78895,
+      "precision": 0.655093162603628,
+      "recall": 0.997625,
+      "f1": 0.79086359807759,
+      "fp": 8404,
+      "fn": 38,
+      "tn": 15596,
+      "tp": 15962
+    },
+    "training": {
+      "loss": 0.67897935551621,
+      "rows": 30000,
+      "batches": 469
+    },
+    "seconds": 129.42,
+    "checkpoint_sha256": "b94ac70db5107740f7dc72fbe66099980ffd2e51182671093d33b8646b16cb72",
+    "attacks_sha256": "47f99814a9924dc3572e2460017a7387571e52f2f7a2a003d20cb30683e08b96"
+  },
+  {
+    "round": 2,
+    "attacks": 2,
+    "attack_attempts": 11,
+    "attack_mutations": 2,
+    "attack_recall_before": 0.0,
+    "attack_recall_after": 1.0,
+    "clean_before": {
+      "total": 40000,
+      "accuracy": 0.78895,
+      "precision": 0.655093162603628,
+      "recall": 0.997625,
+      "f1": 0.79086359807759,
+      "fp": 8404,
+      "fn": 38,
+      "tn": 15596,
+      "tp": 15962
+    },
+    "clean_after": {
+      "total": 40000,
+      "accuracy": 0.98885,
+      "precision": 0.9829834803130046,
+      "recall": 0.98925,
+      "f1": 0.9861067846240109,
+      "fp": 274,
+      "fn": 172,
+      "tn": 23726,
+      "tp": 15828
+    },
+    "training": {
+      "loss": 0.6358031945696263,
+      "rows": 30000,
+      "batches": 469
+    },
+    "seconds": 159.51,
+    "checkpoint_sha256": "81e6ceb5771c55209207c3c4f1e4799d093eba46278baf2621cd21d416923e93",
+    "attacks_sha256": "aee6525ed6dbb6cbee538b9e51a262fd98bfe2c548f0e3257e60b9724767ec2b"
+  },
+  {
+    "round": 3,
+    "attacks": 0,
+    "attack_attempts": 0,
+    "attack_mutations": 0,
+    "attack_recall_before": null,
+    "attack_recall_after": null,
+    "clean_before": {
+      "total": 40000,
+      "accuracy": 0.98885,
+      "precision": 0.9829834803130046,
+      "recall": 0.98925,
+      "f1": 0.9861067846240109,
+      "fp": 274,
+      "fn": 172,
+      "tn": 23726,
+      "tp": 15828
+    },
+    "clean_after": {
+      "total": 40000,
+      "accuracy": 0.828225,
+      "precision": 0.7009642055210672,
+      "recall": 0.9950625,
+      "f1": 0.8225144008472607,
+      "fp": 6792,
+      "fn": 79,
+      "tn": 17208,
+      "tp": 15921
+    },
+    "training": {
+      "loss": 0.6233556565766136,
+      "rows": 20000,
+      "batches": 313
+    },
+    "seconds": 174.37,
+    "checkpoint_sha256": "232cfba78d9661b3e2a1225e11fa390d7483a63bffec59f1df025d200b855464",
+    "attacks_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  }
+]

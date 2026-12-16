@@ -76,7 +76,7 @@ Nhóm đã thực hiện hai thí nghiệm riêng trên **CNN gốc**.
 - **Huấn luyện FGM.** Nhóm [tinh chỉnh trọng số embedding](src/models/robust_finetune.py) trong một epoch trên 18.093 mẫu. [Kết quả trước và sau](docs/finetune_metrics.json) đều đạt F1 validation 99,954% và F1 test chuẩn 100%. Các kết quả này chưa chứng minh mô hình bền hơn trên dữ liệu đối kháng.
 - **Đánh giá Q-learning.** Trên [300 mẫu khó Ngày 5](docs/history/DAY5_TV1.md) gồm 150 mẫu mỗi lớp, số mẫu SQLi được phát hiện tăng từ 33 lên 37 và số báo nhầm giảm từ 49 xuống 33. Đây là phép so sánh CNN với Q-learning trên dữ liệu lấy từ validation, không đo tác động của FGM.
 
-**Giới hạn tái hiện.** Nhóm chưa thực hiện huấn luyện đối kháng nhiều vòng trên CLCNN + Double DQN theo bài báo. Table III–IV và Hình 7–8 còn thiếu dữ liệu đánh giá tương ứng. Các phân tích phân nhánh, hành động RL và hiệu năng là [đối chiếu nội bộ](docs/PHASE6.md). Chưa đánh giá ứng dụng như một WAF trong môi trường sản xuất.
+**Huấn luyện đối kháng nhiều vòng.** Nhóm đã chạy ba vòng `AdvSQLi(R)`-style trên CLCNN, với 10 attempts × 10 mutations, 10.000 adversarial oversample mỗi vòng và lưu checkpoint từng vòng. [Cấu hình, kết quả và lệnh tái chạy](docs/ADVERSARIAL_TRAINING.md) ghi rõ đây là backend biến đổi offline của nhóm. Kết quả cải thiện Recall trên attack đã tìm thấy nhưng làm F1 clean dao động, nên chưa được gọi là tái hiện chính xác Table IV hoặc Hình 7–8 của tác giả. Các phân tích phân nhánh, hành động RL và hiệu năng là [đối chiếu nội bộ](docs/PHASE6.md). Chưa đánh giá ứng dụng như một WAF trong môi trường sản xuất.
 
 ## Kiểm thử và đóng gói
 

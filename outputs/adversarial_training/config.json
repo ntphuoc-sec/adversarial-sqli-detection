@@ -1,0 +1,36 @@
+{
+  "protocol": "AdvSQLi(R)-style local reproduction",
+  "paper_attempts": 10,
+  "paper_max_mutations": 10,
+  "rounds": 3,
+  "oversample": 10000,
+  "seed": 42,
+  "threads": 5,
+  "batch": 64,
+  "epochs_per_round": 1,
+  "lr": 0.0001,
+  "confidence_threshold": 0.5,
+  "mutation_operators": [
+    "insert_comment",
+    "randomize_case",
+    "add_whitespace",
+    "percent_encode",
+    "keyword_split",
+    "comment_rewrite",
+    "operator_swap",
+    "number_shuffle",
+    "whitespace_substitute"
+  ],
+  "checkpoint": "outputs\\phase12\\aggregate\\lambda_0.3.pt",
+  "checkpoint_sha256": "861364e9c87f4406d44e7edc23d25b71c352c15633d2eaec21a519d62a4a011c",
+  "data_sha256": {
+    "train": "f2f3c039602b168f6549ae1bb09196189fc0b336ffa54be6f0ab71fe3ac0867b",
+    "val": "19f49209d0f0234620db7184617a9fc20b6309c65303c654b359125c26576a52",
+    "test": "aa17ca8af99a8bb22e22b3f4f744dab6bad432ab6063ce3477f2516472c505ff"
+  },
+  "source_count": 64,
+  "source_selection": "lowest correctly classified SQLi scores from validation",
+  "train_count": 20000,
+  "evaluation_count": 40000,
+  "note": "The paper uses the external AdvSQLi implementation. This run uses the bundled offline mutation operators and must be reported as a reproduction-style experiment."
+}
