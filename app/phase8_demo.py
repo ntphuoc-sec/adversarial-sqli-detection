@@ -18,6 +18,33 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+def show_resources():
+    st.subheader("Chi phí suy luận của 5 mô hình")
+    try:
+        file = OUT / "phase8/resources.json"
+        report = read(file)
+        runs = report["results"]
+        st.caption(f'RQ5 · Seed 42 · {len(report["rows"])} mẫu giống nhau theo cùng thứ tự · '
+                   f'{report["warmup"]} lượt làm nóng · {report["threads"]} luồng · {report["cpu"]}')
+        st.table([{"Mô hình": r["name"], "TB (ms)": f'{r["mean_ms"]:.3f}',
+                   "P95 (ms)": f'{r["p95_ms"]:.3f}', "CPU (ms/lượt)": f'{r["cpu_ms"]:.3f}',
+                   "RAM (MiB)": f'{r["rss_mib"]:.2f}', "Private (MiB)": f'{r["private_mib"]:.2f}'}
+                  for r in runs])
+        st.write("**Cách đọc** · Mỗi mô hình chạy trong một tiến trình Windows riêng, gồm Python và PyTorch. "
+                 "RAM là bộ nhớ thường trú. Private là bộ nhớ riêng đã cam kết. Hai số này có thể chồng lấn, không cộng lại.")
+        st.caption("Lấy mẫu bộ nhớ sau mỗi 16 lượt. CPU cộng thời gian các luồng. Độ trễ gồm tiền xử lý và suy luận, "
+                   "không gồm tải mô hình hay giao diện. Checkpoint Table II trước hiệu chỉnh khác seed 42 mặc định "
+                   "trong Double DQN. Đây là một lượt đo nội bộ, khác phép đo dịch vụ trong Hình 10 và Table VII.")
+        view = st.radio("Xem chuỗi đo", ["Độ trễ (ms)", "RAM (MiB)", "Private (MiB)"], horizontal=True)
+        data = {r["name"]: r["timings_ms"] if view.startswith("Độ") else
+                [pair[int(view.startswith("Private"))] for pair in r["memory_mib"]] for r in runs}
+        st.line_chart(data, x_label="Chỉ số lần đo (từ 0)", y_label=view, height=250)
+        st.download_button("Tải số đo và mã kiểm tra checkpoint", file.read_bytes(),
+                           file_name="resources.json", mime="application/json")
+    except ERRORS:
+        st.warning("Chưa đọc được số đo riêng từng mô hình.")
+
+
 def show_paths():
     st.subheader("Đường đi của 40.000 mẫu test")
     st.caption("Giai đoạn 6 · Dữ liệu tái dựng · Cùng một tập test cho cả ba seed sau hiệu chỉnh")
@@ -27,6 +54,13 @@ def show_paths():
                    "Tỷ lệ": f'{r["gate_rate"]:.4%}', "Quyết định": r["decisions"],
                    "Sửa đúng": r["fixed"], "Sai thêm": r["harmed"]} for r in runs])
         st.caption("Một mẫu có thể có hai quyết định. RL chỉ cải thiện độ chính xác ở seed 43.")
+        with st.expander("RQ4 · RL thay đổi độ chính xác trên chính các mẫu được chuyển nhánh ra sao?"):
+            for r in runs:
+                a = r["accuracy"]
+                st.write(f'**Seed {r["seed"]}** · {r["gated"]} mẫu vào RL · '
+                         f'CLCNN {a["cnn"]["gated"]:.2%} → Double DQN {a["ddqn"]["gated"]:.2%} · '
+                         f'Toàn tập {a["cnn"]["full"]:.4%} → {a["ddqn"]["full"]:.4%}')
+            st.caption("Cùng mẫu, cùng checkpoint CLCNN đã hiệu chỉnh. Chỉ thay đổi bước quyết định RL.")
         with st.expander("Xem quyết định trên mẫu có nhãn"):
             seed = st.selectbox("Seed nhật ký", [r["seed"] for r in runs])
             log = OUT/f"phase5/{seed}/ddqn/test_episodes.jsonl"
@@ -72,6 +106,7 @@ def load_cell(seed, cell, sha):
 
 def show_attention():
     st.subheader("Attention và Confidence Penalty")
+    st.write("**Câu hỏi mở rộng** · Bật Attention có làm thay đổi tác động của λ lên tỷ lệ mẫu vào vùng RL?")
     st.caption("Giai đoạn 7 · HttpParamsDataset · 6.032 mẫu test · Chỉ đo vùng RL, không chạy policy")
     try:
         root = OUT/"phase7"
@@ -79,6 +114,10 @@ def show_attention():
         history = read(root/"history.json")
         seed = st.selectbox("Seed thí nghiệm", [42, 43, 44], key="attention_seed",
                             on_change=lambda: st.session_state.pop("attention_result", None))
+        cells = {r["cell"]: r for r in report["runs"] if r["seed"] == seed}
+        a, b, c, d = (cells[k]["in_band"] for k in "ABCD")
+        st.write(f"Cùng tập chia và ngân sách một epoch · Tắt Attention (C − A) **{c-a:+d}** mẫu · "
+                 f"Bật Attention (D − B) **{d-b:+d}** mẫu · Tương tác **{100*((d-b)-(c-a))/cells['A']['count']:+.5f}** điểm %")
         st.table([{"Cấu hình": r["cell"], "Attention": "Bật" if CELLS[r["cell"]][0] else "Tắt",
                    "λ": CELLS[r["cell"]][1], "Vùng RL": r["in_band"], "F1": f'{r["f1"]:.4%}',
                    "Recall": f'{r["recall"]:.4%}', "FPR": f'{r["fpr"]:.4%}'}

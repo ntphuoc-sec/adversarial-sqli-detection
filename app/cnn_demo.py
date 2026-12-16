@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import pickle
 from app.demo_inference import classify, read_policy
+from app.live_cases import clear_result
 
 import streamlit as st
 
@@ -254,7 +255,7 @@ def show_result(result):
 
 
 def reset_demo():
-    st.session_state.pop("ddqn_result", None)
+    clear_result()
     st.session_state.pop("ddqn_text", None)
     st.session_state.pop("attention_result", None)
     st.session_state.pop("attention_text", None)
@@ -267,15 +268,31 @@ def reset_legacy():
 
 
 st.set_page_config(page_title="Phát hiện SQL Injection", layout="wide")
-st.title("Phát hiện SQL Injection")
-st.caption("CLCNN + Double DQN   ·   Phân loại ngoại tuyến   ·   Không thực thi truy vấn")
+st.html("""
+<style>
+[data-testid="stMainBlockContainer"] {padding-top:3.6rem;max-width:1460px}
+[data-testid="stTabs"] [role="tab"] p {font-size:0.96rem;font-weight:550}
+[data-testid="stMetricValue"] {font-size:1.65rem;font-weight:600}
+.demo-heading {display:flex;flex-wrap:wrap;gap:0.5rem 1.3rem;align-items:center;
+ border-left:5px solid #109589;padding-left:1rem}
+.demo-heading strong {font-size:1.65rem;letter-spacing:-.035em}
+.demo-heading span {font-size:.91rem;opacity:.8}
+</style>
+<div class="demo-heading"><strong>Phát hiện SQL Injection</strong>
+<span>CLCNN + Double DQN &nbsp; / &nbsp; Phân loại ngoại tuyến &nbsp; / &nbsp; Không thực thi truy vấn</span></div>
+""")
 
-phase3, paths, attention, phase4, legacy = st.tabs(
-    ["Double DQN", "Phân nhánh và độ trễ", "Attention × λ", "Table II", "CNN gốc"])
+phase3, paths, attention, phase4, legacy, paper, resources = st.tabs(
+    ["Double DQN", "Phân nhánh và độ trễ", "Attention × λ", "Table II", "CNN gốc", "Đối chiếu bài báo", "Tài nguyên"])
+with resources:
+    from app.phase8_demo import show_resources
+    show_resources()
+with paper:
+    from app.paper_demo import show_paper
+    show_paper()
 with phase3:
     from app.phase3_demo import show_phase3
-    show_phase3()
-    st.button("Xóa dữ liệu phiên", on_click=reset_demo)
+    show_phase3(reset_demo)
 with paths:
     from app.phase8_demo import show_paths
     show_paths()

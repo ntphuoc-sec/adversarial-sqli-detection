@@ -56,7 +56,7 @@ Mục tiêu là tái hiện và giải thích các thí nghiệm phòng thủ c�
 | Figure 6 | Hai phân bố confidence cùng cách chia, có và không có penalty | [Đã chạy trên dữ liệu tái dựng](../outputs/phase12/RESULTS.md) |
 | Table III–IV, Figure 7–8 | Kết quả phòng thủ theo điều kiện và từng vòng, F1 chuẩn đi kèm | Chưa tái hiện, phụ thuộc dữ liệu và phạm vi được chấp nhận |
 | Table V–VI, Figure 9 | Tỷ lệ xử lý từng nhánh, độ chính xác có và không RL trên cùng mẫu, phân bố thao tác | [Đã đối chiếu ba seed trên tập tái dựng](PHASE6.md), chưa tương đương bài báo |
-| RQ5 | Độ trễ, tài nguyên và cấu hình đo | [Đã đo độ trễ CLCNN và Double DQN trên CPU](PHASE8.md), chưa đo mức sử dụng tài nguyên |
+| RQ5 | Độ trễ, tài nguyên và cấu hình đo | [Độ trễ theo nhánh, CPU và bộ nhớ của 5 mô hình trong các tiến trình riêng](PHASE8.md). Chưa đo qua dịch vụ như bài báo |
 
 Mỗi lần chạy lưu mã phiên bản, cấu hình, seed, mã dữ liệu, mã checkpoint, thời gian, chỉ số và kết quả theo ID mẫu. Giữ một bản sao ngoài thư mục bị Git bỏ qua. Không chọn lần chạy đẹp nhất để đại diện cho cả thí nghiệm.
 

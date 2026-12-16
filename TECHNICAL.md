@@ -1,5 +1,14 @@
 # Chạy bộ phân loại SQLi ngoại tuyến
 
+## Trình diễn trong ba phút
+
+Tab **Tài nguyên** so sánh CPU, bộ nhớ và độ trễ trên cùng 512 mẫu của 5 mô hình Table II. Chọn chỉ số để xem chuỗi đo. Nút tải dưới biểu đồ cung cấp số liệu gốc, ID mẫu và mã SHA-256 của checkpoint.
+
+1. **0–45 giây** · Ở Double DQN, giữ seed 42. Chọn Trực tiếp · Benign rồi bấm Chạy mẫu có nhãn. Chuyển sang RL sửa đúng và bấm lại. Chỉ ra vùng 40–60%, ngưỡng phân lớp 50% và nhãn thật. Mẫu cố định dùng 200 mã ký tự. Ô nhập bên dưới dùng văn bản riêng.
+2. **45–90 giây** · Chạy RL làm sai thêm và Hai quyết định RL. So sánh điểm từng bước với nhật ký. Các ca được chọn để minh họa, không dùng để ước lượng tỷ lệ lỗi. Mở Đo CPU và RAM, bấm Đo 50 lượt. RAM trên Windows tính cả tiến trình Streamlit.
+3. **90–135 giây** · Xem số lỗi trên 40.000 mẫu và F1 trước, sau hiệu chỉnh BatchNorm. Mở Phân nhánh và độ trễ để so sánh cùng các mẫu vào RL. Table II dùng checkpoint trước hiệu chỉnh. Tab Đối chiếu bài báo ghi rõ giới hạn của từng phép so sánh.
+4. **135–180 giây** · Trong Attention × λ, chọn seed 43 và chạy bốn cấu hình. Phân biệt điểm trên một đầu vào với kết quả trên 6.032 mẫu. Đối chiếu seed 42 và 44 trước khi kết luận. Xóa dữ liệu phiên khi kết thúc.
+
 Trong tab **Double DQN**, chọn **Cặp mô hình** để chuyển giữa giai đoạn 3 và ba lần chạy giai đoạn 5. Bấm **Chạy CLCNN + Double DQN** sau khi đổi mô hình. [Cấu hình và đối chứng giai đoạn 5](docs/PHASE5.md) nằm trong kho dự án.
 
 Tab **Table II** hiển thị ba baseline học máy và đối chiếu với CLCNN, Double DQN trên cùng tập test. Xem [cấu hình và cách đọc số liệu](docs/PHASE4.md).

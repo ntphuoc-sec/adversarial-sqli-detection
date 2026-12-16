@@ -20,7 +20,17 @@ class HybridPredictor:
         if not isinstance(text, str) or not text.strip():
             raise ValueError("Expected nonempty input")
         start = perf_counter()
-        ids = torch.tensor([encode(text)])
+        return self._predict(encode(text), start)
+
+    @torch.inference_mode()
+    def predict_encoded(self, ids):
+        """Run the same model on a pre-encoded evaluation example."""
+        if len(ids) != 200 or any(type(x) is not int or not 0 <= x <= 95 for x in ids):
+            raise ValueError("Invalid encoded sample")
+        return self._predict(ids, perf_counter())
+
+    def _predict(self, encoded, start):
+        ids = torch.tensor([encoded])
         logits, sequence = self.cnn(ids, raw_sequence=True)
         initial = score = logits.softmax(1)[0, 1]
         steps = []

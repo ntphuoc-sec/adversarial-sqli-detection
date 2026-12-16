@@ -9,6 +9,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 FILES = """
 run_demo.cmd requirements.txt
+src/evaluation/demo_resources.py outputs/phase8/resources.json
+app/live_cases.py app/paper_demo.py app/assets/demo_cases.json
+outputs/phase12/aggregate/figure6.png outputs/phase12/aggregate/confusion.png
 app/phase8_demo.py docs/PHASE5.md docs/PHASE6.md docs/PHASE7.md docs/PHASE8.md
 src/evaluation/phase6.py src/evaluation/phase7.py src/evaluation/phase8.py src/models/train_phase7.py
 outputs/phase12/http/config.json outputs/phase12/http/data_check.json
