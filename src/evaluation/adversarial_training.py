@@ -26,11 +26,15 @@ from src.rl.build_adversarial_set import (
     _percent_encode,
     _randomize_case,
 )
+from src.rl.author_actions import ACTION_FUNCTIONS
 
 
 DEFAULT_CHECKPOINT = Path("outputs/phase12/aggregate/lambda_0.3.pt")
 DEFAULT_DATA = Path("outputs/phase12/corpus")
 DEFAULT_OUT = Path("outputs/adversarial_training")
+MUTATION_OPERATORS = ("insert_comment", "randomize_case", "add_whitespace", "percent_encode",
+                      "keyword_split", "comment_rewrite", "operator_swap", "number_shuffle",
+                      "whitespace_substitute")
 
 
 @dataclass(frozen=True)
@@ -61,11 +65,10 @@ def _score_many(model, payloads):
     return [float(value) for value in values]
 
 
-def mutate(text, rng):
-    operators = ("insert_comment", "randomize_case", "add_whitespace", "percent_encode",
-                 "keyword_split", "comment_rewrite", "operator_swap", "number_shuffle",
-                 "whitespace_substitute")
+def mutate(text, rng, operators=MUTATION_OPERATORS):
     name = rng.choice(operators)
+    if name in ACTION_FUNCTIONS:
+        return name, ACTION_FUNCTIONS[name](text)
     if name == "insert_comment":
         return name, _insert_comment(text, rng)
     if name == "randomize_case":
@@ -133,7 +136,8 @@ def _whitespace_substitute(text, rng):
     return "".join(chars)
 
 
-def generate_attacks(model, payloads, seed, attempts=10, max_mutations=10):
+def generate_attacks(model, payloads, seed, attempts=10, max_mutations=10,
+                     operators=MUTATION_OPERATORS):
     """Generate first-bypass samples for each payload using AdvSQLi(R) cadence."""
     if attempts < 1 or max_mutations < 1:
         raise ValueError("attempts and max_mutations must be positive")
@@ -145,11 +149,11 @@ def generate_attacks(model, payloads, seed, attempts=10, max_mutations=10):
     for i in pending:
         original = payloads[i][1]
         for attempt in range(1, attempts + 1):
-            current, operators = original, []
+            current, operator_history = original, []
             for step in range(1, max_mutations + 1):
-                name, current = mutate(current, rng)
-                operators.append(name)
-                candidates.append((i, attempt, step, current, tuple(operators)))
+                name, current = mutate(current, rng, operators)
+                operator_history.append(name)
+                candidates.append((i, attempt, step, current, tuple(operator_history)))
     scores = _score_many(model, [row[3] for row in candidates])
     attacks = []
     seen = set()
@@ -242,9 +246,7 @@ def run(args):
                   paper_max_mutations=args.max_mutations, rounds=args.rounds,
                   oversample=args.oversample, seed=args.seed, threads=args.threads,
                   batch=args.batch, epochs_per_round=args.epochs, lr=args.lr,
-                  confidence_threshold=.5, mutation_operators=["insert_comment", "randomize_case",
-                  "add_whitespace", "percent_encode", "keyword_split", "comment_rewrite",
-                  "operator_swap", "number_shuffle", "whitespace_substitute"],
+                  confidence_threshold=.5, mutation_operators=list(MUTATION_OPERATORS),
                   checkpoint=str(args.checkpoint),
                   checkpoint_sha256=digest(args.checkpoint),
                   data_sha256={k: digest(args.data / f"{k}.csv") for k in data},

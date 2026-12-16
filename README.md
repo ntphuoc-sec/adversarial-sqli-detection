@@ -1,6 +1,6 @@
 # Phát hiện SQL Injection bằng CLCNN và Double DQN
 
-**Bản demo hoàn thiện** · Streamlit · Python 3.9 · PyTorch CPU · 7 tab · 62 kiểm thử
+**Bản demo hoàn thiện** · Streamlit · Python 3.9 · PyTorch CPU · 7 tab · 68 kiểm thử
 
 [Chạy demo](#chạy-trên-windows) · [Kịch bản 3 phút](TECHNICAL.md) · [Kết quả](#kết-quả-chính) · [Phạm vi đối kháng](#huấn-luyện-và-đánh-giá-đối-kháng) · [Tài liệu thực nghiệm](#bản-đồ-thí-nghiệm)
 
@@ -78,11 +78,15 @@ Nhóm đã thực hiện hai thí nghiệm riêng trên **CNN gốc**.
 
 **Huấn luyện đối kháng nhiều vòng.** Nhóm đã chạy ba vòng `AdvSQLi(R)`-style trên CLCNN, với 10 attempts × 10 mutations, 10.000 adversarial oversample mỗi vòng và lưu checkpoint từng vòng. [Cấu hình, kết quả và lệnh tái chạy](docs/ADVERSARIAL_TRAINING.md) ghi rõ đây là backend biến đổi offline của nhóm. Kết quả cải thiện Recall trên attack đã tìm thấy nhưng làm F1 clean dao động, nên chưa được gọi là tái hiện chính xác Table IV hoặc Hình 7–8 của tác giả. Các phân tích phân nhánh, hành động RL và hiệu năng là [đối chiếu nội bộ](docs/PHASE6.md). Chưa đánh giá ứng dụng như một WAF trong môi trường sản xuất.
 
+**Kiểm tra parity và benchmark mutation.** `src/evaluation/paper_parity.py` xác nhận manifest, SHA-256 của ba split và kích thước kiến trúc CLCNN; `src/evaluation/adversarial_benchmark.py` chạy bốn nhóm mutation (author-reference, surface, semantic, all-local) trước/sau checkpoint `round_02.pt`. Kết quả nằm trong `outputs/paper_parity.json` và `outputs/adversarial_benchmark/`. Đây là bằng chứng tái hiện nội bộ, không thay thế các log AdvSQLi/WAF bên ngoài chưa được công bố kèm mã tác giả.
+
 ## Kiểm thử và đóng gói
 
 ```powershell
 .\.venv\Scripts\python -m unittest discover -s tests -v
 .\.venv\Scripts\python scripts/package_demo.py
+.\.venv\Scripts\python -m src.evaluation.paper_parity
+.\.venv\Scripts\python -m src.evaluation.adversarial_benchmark
 ```
 
 Lệnh thứ hai tạo `outputs/SQLi-Phase8-Demo.zip` và kiểm thử bản giải nén trước khi lưu. Để huấn luyện lại, chuẩn bị dữ liệu theo từng giai đoạn bên dưới.

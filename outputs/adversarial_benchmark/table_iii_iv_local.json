@@ -1,0 +1,177 @@
+{
+  "protocol": "Table III-IV-style local adversarial benchmark",
+  "baseline_checkpoint": "D:\\LTAT\\Project\\outputs\\phase12\\aggregate\\lambda_0.3.pt",
+  "robust_checkpoint": "D:\\LTAT\\Project\\outputs\\adversarial_training\\round_02.pt",
+  "baseline_sha256": "861364e9c87f4406d44e7edc23d25b71c352c15633d2eaec21a519d62a4a011c",
+  "robust_sha256": "81e6ceb5771c55209207c3c4f1e4799d093eba46278baf2621cd21d416923e93",
+  "corpus_sha256": {
+    "val": "19f49209d0f0234620db7184617a9fc20b6309c65303c654b359125c26576a52",
+    "test": "aa17ca8af99a8bb22e22b3f4f744dab6bad432ab6063ce3477f2516472c505ff"
+  },
+  "attempts": 10,
+  "max_mutations": 10,
+  "source_limit": 64,
+  "seed": 42,
+  "note": "Local mutation suites only; not the official external AdvSQLi/WAF-A-MoLE/GPTFuzzer evaluation.",
+  "rows": [
+    {
+      "suite": "author_reference",
+      "operators": [
+        "skip",
+        "remove_comments",
+        "toggle_case",
+        "DML_substitution",
+        "hex2decimal",
+        "placeholders_replace",
+        "decode_url_encoding",
+        "simplify_logical_expressions",
+        "convert_harmless_subquery_to_true",
+        "replace_equals_to_true",
+        "remove_comments_2a",
+        "remove_comments_2b",
+        "remove_comments_3"
+      ],
+      "source_count": 64,
+      "attacks": 20,
+      "attack_recall_before": 0.0,
+      "attack_recall_after_round_02": 0.6,
+      "clean_before": {
+        "total": 40000,
+        "accuracy": 0.811575,
+        "precision": 0.6808410615838284,
+        "recall": 0.9956875,
+        "f1": 0.8087007284448844,
+        "fp": 7468,
+        "fn": 69,
+        "tn": 16532,
+        "tp": 15931
+      },
+      "clean_after_round_02": {
+        "total": 40000,
+        "accuracy": 0.98885,
+        "precision": 0.9829834803130046,
+        "recall": 0.98925,
+        "f1": 0.9861067846240109,
+        "fp": 274,
+        "fn": 172,
+        "tn": 23726,
+        "tp": 15828
+      },
+      "attack_log_sha256": "04ecca9bd75f716e13c36959353d0f38855b4c2c698cfbbce1eb1dd9d9151404"
+    },
+    {
+      "suite": "all_local",
+      "operators": [
+        "insert_comment",
+        "randomize_case",
+        "add_whitespace",
+        "percent_encode",
+        "keyword_split",
+        "comment_rewrite",
+        "operator_swap",
+        "number_shuffle",
+        "whitespace_substitute"
+      ],
+      "source_count": 64,
+      "attacks": 25,
+      "attack_recall_before": 0.0,
+      "attack_recall_after_round_02": 0.68,
+      "clean_before": {
+        "total": 40000,
+        "accuracy": 0.811575,
+        "precision": 0.6808410615838284,
+        "recall": 0.9956875,
+        "f1": 0.8087007284448844,
+        "fp": 7468,
+        "fn": 69,
+        "tn": 16532,
+        "tp": 15931
+      },
+      "clean_after_round_02": {
+        "total": 40000,
+        "accuracy": 0.98885,
+        "precision": 0.9829834803130046,
+        "recall": 0.98925,
+        "f1": 0.9861067846240109,
+        "fp": 274,
+        "fn": 172,
+        "tn": 23726,
+        "tp": 15828
+      },
+      "attack_log_sha256": "323aee1a5fd2e7cd37ba4959f11454070739e3a7d90f3584fc3edd37dddbdcbd"
+    },
+    {
+      "suite": "surface",
+      "operators": [
+        "insert_comment",
+        "randomize_case",
+        "add_whitespace",
+        "percent_encode",
+        "whitespace_substitute"
+      ],
+      "source_count": 64,
+      "attacks": 25,
+      "attack_recall_before": 0.0,
+      "attack_recall_after_round_02": 0.6,
+      "clean_before": {
+        "total": 40000,
+        "accuracy": 0.811575,
+        "precision": 0.6808410615838284,
+        "recall": 0.9956875,
+        "f1": 0.8087007284448844,
+        "fp": 7468,
+        "fn": 69,
+        "tn": 16532,
+        "tp": 15931
+      },
+      "clean_after_round_02": {
+        "total": 40000,
+        "accuracy": 0.98885,
+        "precision": 0.9829834803130046,
+        "recall": 0.98925,
+        "f1": 0.9861067846240109,
+        "fp": 274,
+        "fn": 172,
+        "tn": 23726,
+        "tp": 15828
+      },
+      "attack_log_sha256": "feada2a0d4a8ea1629affda357474a121232f21a987203aed5328040f967f06d"
+    },
+    {
+      "suite": "semantic",
+      "operators": [
+        "keyword_split",
+        "comment_rewrite",
+        "operator_swap",
+        "number_shuffle"
+      ],
+      "source_count": 64,
+      "attacks": 1,
+      "attack_recall_before": 0.0,
+      "attack_recall_after_round_02": 1.0,
+      "clean_before": {
+        "total": 40000,
+        "accuracy": 0.811575,
+        "precision": 0.6808410615838284,
+        "recall": 0.9956875,
+        "f1": 0.8087007284448844,
+        "fp": 7468,
+        "fn": 69,
+        "tn": 16532,
+        "tp": 15931
+      },
+      "clean_after_round_02": {
+        "total": 40000,
+        "accuracy": 0.98885,
+        "precision": 0.9829834803130046,
+        "recall": 0.98925,
+        "f1": 0.9861067846240109,
+        "fp": 274,
+        "fn": 172,
+        "tn": 23726,
+        "tp": 15828
+      },
+      "attack_log_sha256": "5b33cd5502e0a0a976a0b3a47e1f4ad98fc4be64bfad447b118a04691815cc33"
+    }
+  ]
+}

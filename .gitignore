@@ -78,3 +78,7 @@ Thumbs.db
 !/outputs/adversarial_training/*.json
 !/outputs/adversarial_training/*.pt
 !/outputs/adversarial_training/*.png
+!/outputs/adversarial_benchmark/
+!/outputs/adversarial_benchmark/*.json
+!/outputs/adversarial_benchmark/*.png
+!/outputs/paper_parity.json

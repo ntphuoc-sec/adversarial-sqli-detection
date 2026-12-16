@@ -24,6 +24,24 @@ class LiveCases(unittest.TestCase):
         self.assertTrue((ROOT / "outputs/adversarial_training/figure7_recall.png").is_file())
         self.assertTrue((ROOT / "outputs/adversarial_training/figure8_f1.png").is_file())
 
+    def test_paper_parity_audit(self):
+        report = json.loads((ROOT / "outputs/paper_parity.json").read_bytes())
+        self.assertTrue(report["status"]["provenance_verified"])
+        self.assertTrue(report["status"]["architecture_verified"])
+        self.assertFalse(report["status"]["exact_paper_reproduction"])
+        self.assertEqual(report["corpus"]["selected_rows"], 200000)
+        self.assertEqual(report["rl"]["actions"], ["skip", "case_fold", "pool_spaces"])
+
+    def test_adversarial_benchmark_report(self):
+        report = json.loads((ROOT / "outputs/adversarial_benchmark/table_iii_iv_local.json").read_bytes())
+        self.assertEqual(report["attempts"], 10)
+        self.assertEqual(report["max_mutations"], 10)
+        self.assertEqual({row["suite"] for row in report["rows"]},
+                         {"author_reference", "all_local", "surface", "semantic"})
+        self.assertTrue(any(row["attacks"] > 0 for row in report["rows"]))
+        self.assertTrue((ROOT / "outputs/adversarial_benchmark/figure7_attack_suites.png").is_file())
+        self.assertTrue((ROOT / "outputs/adversarial_benchmark/figure8_clean_f1.png").is_file())
+
     def test_resource_measurements(self):
         report = json.loads((ROOT / "outputs/phase8/resources.json").read_bytes())
         config = json.loads((ROOT / "outputs/phase3/config.json").read_bytes())

@@ -49,6 +49,43 @@ def show_paper():
                 st.image(str(file))
             else:
                 st.warning(f"Thiếu hình {file.name}")
+    parity = Path(__file__).resolve().parents[1] / "outputs/paper_parity.json"
+    if parity.is_file():
+        with st.expander("Paper parity audit", expanded=False):
+            audit = json.loads(parity.read_bytes())
+            status = audit["status"]
+            st.write({
+                "Manifest SHA-256": "verified" if status["provenance_verified"] else "mismatch",
+                "Architecture dimensions": "verified" if status["architecture_verified"] else "mismatch",
+                "Exact paper reproduction": "not claimed",
+            })
+            st.table([{
+                "Split": name,
+                "Rows": row["rows"],
+                "Benign": row["benign"],
+                "SQLi": row["sqli"],
+                "SHA-256": row["sha256"][:12] + "...",
+            } for name, row in audit["corpus"]["splits"].items()])
+            st.caption("Remaining differences are recorded in outputs/paper_parity.json; the public code does not ship generated splits or AdvSQLi/WAF logs.")
+    benchmark = Path(__file__).resolve().parents[1] / "outputs/adversarial_benchmark"
+    table = benchmark / "table_iii_iv_local.json"
+    if table.is_file():
+        with st.expander("Table III-IV-style local mutation suites", expanded=True):
+            local = json.loads(table.read_bytes())
+            st.caption(f"{local['attempts']} attempts x {local['max_mutations']} mutations; "
+                       f"{local['source_limit']} hard SQLi validation samples; checkpoint round_02")
+            st.table([{
+                "Suite": row["suite"],
+                "Attacks": row["attacks"],
+                "Attack recall before": f"{row['attack_recall_before']:.2%}",
+                "Attack recall after": f"{row['attack_recall_after_round_02']:.2%}",
+                "Clean F1 before": f"{row['clean_before']['f1']:.2%}",
+                "Clean F1 after": f"{row['clean_after_round_02']['f1']:.2%}",
+            } for row in local["rows"]])
+            for name in ("figure7_attack_suites.png", "figure8_clean_f1.png"):
+                if (benchmark / name).is_file():
+                    st.image(str(benchmark / name), caption=name)
+            st.info("Local benchmark using the same corpus/checkpoints; it does not replace the paper's official AdvSQLi/WAF evaluation.")
     adv = Path(__file__).resolve().parents[1] / "outputs/adversarial_training"
     if (adv / "summary.json").is_file():
         with st.expander("Adversarial Training nhiều vòng · AdvSQLi(R)-style", expanded=True):
@@ -64,6 +101,12 @@ def show_paper():
                        "Recall attack trước → sau": f"{r['attack_recall_before']:.2%} → {r['attack_recall_after']:.2%}" if r["attack_recall_before"] is not None else "—",
                        "Recall clean": f"{r['clean_after']['recall']:.2%}",
                        "F1 clean": f"{r['clean_after']['f1']:.2%}"} for r in report["history"]])
+            best = max(report["history"], key=lambda row: row["clean_after"]["f1"])
+            best_attack = best["attack_recall_after"]
+            attack_text = "n/a" if best_attack is None else f"{best_attack:.2%}"
+            st.success(f"Recommended demo checkpoint: round_{best['round']:02d}.pt "
+                       f"(clean F1 {best['clean_after']['f1']:.2%}; attack recall after "
+                       f"{attack_text} when attacks were found).")
             for name in ("figure7_recall.png", "figure8_f1.png"):
                 if (adv / name).is_file():
                     st.image(str(adv / name), caption=name)
