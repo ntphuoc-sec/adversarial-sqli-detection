@@ -4,13 +4,13 @@ Double DQN chỉ nhận **0,1008%** mẫu test trung bình mỗi seed. Độ ch�
 
 ## Phạm vi đối chiếu
 
-Các mục dưới đây theo [kế hoạch của nhóm](KE_HOACH_HOAN_THIEN.md). Toàn bộ số liệu đến từ [giai đoạn 5](PHASE5.md). Chưa có bộ test và quy trình tương ứng để so sánh trực tiếp với số tác giả công bố.
+Các bảng phân nhánh bên dưới dùng [kết quả giai đoạn 5](PHASE5.md). Thí nghiệm đối kháng dùng checkpoint riêng và có [bảng kết quả độc lập với phần phân nhánh](../RESULTS.md#huấn-luyện-đối-kháng).
 
 | Mục | Bằng chứng hiện có | Giới hạn |
 |---|---|---|
 | Table III–IV | F1 chuẩn của CLCNN hiệu chỉnh và DDQN trong báo cáo giai đoạn 5 | Thiếu tập đánh giá có nhãn theo từng điều kiện tương ứng |
 | Figure 7–8 | [Ba vòng AdvSQLi(R)-style nội bộ](ADVERSARIAL_TRAINING.md) | Dùng backend mutation offline và 20.000 dòng train mỗi vòng, chưa phải implementation AdvSQLi của tác giả |
-| Table III–IV-style local | `outputs/adversarial_benchmark/table_iii_iv_local.json` | So sánh 3 nhóm mutation trước/sau round_02; chỉ là benchmark nội bộ |
+| Đánh giá bổ sung cho Bảng III–IV | [Bốn nhóm biến thể](../outputs/adversarial_benchmark/table_iii_iv_local.json) | Đo trước và sau vòng 2, dùng chung nguồn validation với phần huấn luyện |
 | Table V–VI | Hai bảng nội bộ dưới đây | Dùng tập test tái dựng và CLCNN đã hiệu chỉnh |
 | Figure 9 | Phân bố ba hành động trong nhật ký | Chỉ mô tả tập hành động của nhóm |
 

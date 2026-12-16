@@ -1,12 +1,23 @@
 # Phát hiện SQL Injection bằng CLCNN và Double DQN
 
-**Bản demo hoàn thiện** · Streamlit · Python 3.9 · PyTorch CPU · 7 tab · 68 kiểm thử
+**Nhóm G05 · NT521 · CK41** · Streamlit · Python 3.9 · PyTorch CPU · 7 tab · 68 kiểm thử
 
-[Chạy demo](#chạy-trên-windows) · [Kịch bản 3 phút](TECHNICAL.md) · [Kết quả](#kết-quả-chính) · [Phạm vi đối kháng](#huấn-luyện-và-đánh-giá-đối-kháng) · [Tài liệu thực nghiệm](#bản-đồ-thí-nghiệm)
+[Tất cả kết quả thực nghiệm](RESULTS.md) · [Chạy demo](#chạy-trên-windows) · [Kịch bản 3 phút](TECHNICAL.md) · [Bản đồ thí nghiệm](#bản-đồ-thí-nghiệm)
 
 Khi mô hình phân loại một tham số HTTP còn phân vân, học tăng cường có giúp sửa quyết định sai không? Đồ án kiểm chứng câu hỏi này bằng bộ phân loại ký tự CLCNN và tác tử Double DQN. Ứng dụng chạy ngoại tuyến, trả nhãn **Benign** hoặc **SQLi** và hiển thị từng quyết định. Ứng dụng không thực thi truy vấn.
 
 Nhóm tái hiện các thành phần chính của [Yu và cộng sự, IEEE TDSC 2026](https://doi.org/10.1109/TDSC.2026.3669652) dựa trên [mã nguồn tham chiếu](https://github.com/lkdxqe/Adversarial-SQLi-Detection/tree/9f4a193b2ff3909c15dcdcf0d9603792983da543). Nhóm dùng dữ liệu tái dựng, triển khai phiên bản RL rút gọn và bổ sung thí nghiệm Attention × Confidence Penalty.
+
+**Kết luận chính trên 40.000 mẫu test.** Qua ba seed, F1 trung bình tăng từ 86,9834% lên 99,1574% sau hiệu chỉnh BatchNorm. Khi thêm Double DQN, F1 trung bình đạt 99,1566%. Chỉ seed 43 cải thiện. Ở seed 42, hiệu chỉnh giảm báo nhầm từ 7.468 xuống 35 nhưng tăng bỏ sót từ 69 lên 226.
+
+| Nội dung | Bằng chứng của nhóm |
+|---|---|
+| [Dữ liệu và cách chia](RESULTS.md#dữ-liệu) | 200.000 mẫu tái dựng và 30.156 mẫu HttpParamsDataset |
+| [Bảng II và Hình 6](RESULTS.md#phân-loại) | 5 mô hình, hai mức Confidence Penalty |
+| [Bảng III–IV và Hình 7–8](RESULTS.md#huấn-luyện-đối-kháng) | 3 vòng tinh chỉnh CLCNN, 4 nhóm đánh giá nội bộ. Điều kiện khác bài báo |
+| [Bảng V–VI và Hình 9](docs/PHASE6.md) | Số ca sửa đúng và làm sai thêm, phân bố quyết định trên 3 seed |
+| [Bảng VII và Hình 10](RESULTS.md#hiệu-năng) | CPU, RAM và độ trễ ngoại tuyến |
+| [Thí nghiệm bổ sung](RESULTS.md#thí-nghiệm-mở-rộng) | Attention × Confidence Penalty, 4 cấu hình trên 3 seed |
 
 ![Giao diện Double DQN trên mẫu 1272, seed 42. Điểm SQLi tăng từ 49,89% lên 93,83% và nhãn cuối khớp nhãn thật.](docs/images/demo-double-dqn.png)
 
@@ -76,17 +87,15 @@ Nhóm đã thực hiện hai thí nghiệm riêng trên **CNN gốc**.
 - **Huấn luyện FGM.** Nhóm [tinh chỉnh trọng số embedding](src/models/robust_finetune.py) trong một epoch trên 18.093 mẫu. [Kết quả trước và sau](docs/finetune_metrics.json) đều đạt F1 validation 99,954% và F1 test chuẩn 100%. Các kết quả này chưa chứng minh mô hình bền hơn trên dữ liệu đối kháng.
 - **Đánh giá Q-learning.** Trên [300 mẫu khó Ngày 5](docs/history/DAY5_TV1.md) gồm 150 mẫu mỗi lớp, số mẫu SQLi được phát hiện tăng từ 33 lên 37 và số báo nhầm giảm từ 49 xuống 33. Đây là phép so sánh CNN với Q-learning trên dữ liệu lấy từ validation, không đo tác động của FGM.
 
-**Huấn luyện đối kháng nhiều vòng.** Nhóm đã chạy ba vòng `AdvSQLi(R)`-style trên CLCNN, với 10 attempts × 10 mutations, 10.000 adversarial oversample mỗi vòng và lưu checkpoint từng vòng. [Cấu hình, kết quả và lệnh tái chạy](docs/ADVERSARIAL_TRAINING.md) ghi rõ đây là backend biến đổi offline của nhóm. Kết quả cải thiện Recall trên attack đã tìm thấy nhưng làm F1 clean dao động, nên chưa được gọi là tái hiện chính xác Table IV hoặc Hình 7–8 của tác giả. Các phân tích phân nhánh, hành động RL và hiệu năng là [đối chiếu nội bộ](docs/PHASE6.md). Chưa đánh giá ứng dụng như một WAF trong môi trường sản xuất.
+**CLCNN qua ba vòng.** Mỗi vòng dùng 20.000 mẫu train chuẩn. Hai vòng đầu bổ sung 10.000 dòng lấy mẫu lặp từ 21 và 2 biến thể tương ứng. Vòng 3 chỉ học trên dữ liệu chuẩn. F1 test lần lượt đạt 79,09%, 98,61% và 82,25%.
 
-**Kiểm tra parity và benchmark mutation.** `src/evaluation/paper_parity.py` xác nhận manifest, SHA-256 của ba split và kích thước kiến trúc CLCNN; `src/evaluation/adversarial_benchmark.py` chạy bốn nhóm mutation (author-reference, surface, semantic, all-local) trước/sau checkpoint `round_02.pt`. Kết quả nằm trong `outputs/paper_parity.json` và `outputs/adversarial_benchmark/`. Đây là bằng chứng tái hiện nội bộ, không thay thế các log AdvSQLi/WAF bên ngoài chưa được công bố kèm mã tác giả.
+**Giới hạn đánh giá.** Vòng 2 nhận ra 2/2 biến thể vừa học. Trong [đánh giá bổ sung](RESULTS.md#huấn-luyện-đối-kháng), cùng checkpoint nhận ra 17/25 mẫu ở nhóm tổng hợp. Các nhóm dùng chung nguồn validation với thí nghiệm huấn luyện, chưa đủ để kết luận về độ bền trên dữ liệu độc lập. [Kiểm tra dữ liệu và kiến trúc](outputs/paper_parity.json) xác nhận các tệp nội bộ khớp với cấu hình đã lưu. Tác tử thực tế học 3 hành động, tối đa 2 bước.
 
 ## Kiểm thử và đóng gói
 
 ```powershell
 .\.venv\Scripts\python -m unittest discover -s tests -v
 .\.venv\Scripts\python scripts/package_demo.py
-.\.venv\Scripts\python -m src.evaluation.paper_parity
-.\.venv\Scripts\python -m src.evaluation.adversarial_benchmark
 ```
 
 Lệnh thứ hai tạo `outputs/SQLi-Phase8-Demo.zip` và kiểm thử bản giải nén trước khi lưu. Để huấn luyện lại, chuẩn bị dữ liệu theo từng giai đoạn bên dưới.
